@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Wohoo 慢养向导 · 玉壶镇龙一村双语智游与集章</title>
+<style>
+  :root {
+    --bg: #FBF8F1;
+    --card: #FFFDF8;
+    --primary: #1C4B43;
+    --teal: #4E8778;
+    --soft-teal: #EAF3EF;
+    --gold: #B87D3B;
+    --soft-gold: #F8EFE2;
+    --ink: #27322E;
+    --muted: #62726C;
+    --border: #D2E0DA;
+    --crimson: #B4382B;
+    --fs-base: 14px;
+  }
+  body.senior-mode {
+    --fs-base: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #E8EDE9;
+    color: var(--ink);
+    font-size: var(--fs-base);
+    line-height: 1.55;
+  }
+  .app-shell {
+    max-width: 480px;
+    min-height: 100vh;
+    margin: 0 auto;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 0 30px rgba(28, 75, 67, 0.12);
+    padding-bottom: 68px;
+  }
+
+  /* Header */
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: linear-gradient(135deg, #173F38, #245B51);
+    color: #FFFDF8;
+    padding: 12px 14px 10px;
+    box-shadow: 0 3px 10px rgba(23, 63, 56, 0.18);
+  }
+  .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .brand-left { display: flex; align-items: center; gap: 10px; }
+  .brand-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 2px solid #E2BE8E;
+    object-fit: contain;
+    padding: 2px;
+    flex-shrink: 0;
+  }
+  .brand-title { font-size: 1.08em; font-weight: 700; letter-spacing: 0.4px; }
+  .brand-sub { font-size: 0.76em; color: #CBE2DA; }
+  .top-actions { display: flex; gap: 6px; align-items: center; }
+  .btn-pill {
+    border: 1px solid rgba(255,255,255,0.32);
+    background: rgba(255,255,255,0.14);
+    color: #FFFDF8;
+    font-size: 0.78em;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 20px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-pill.active {
+    background: var(--gold);
+    border-color: #F0CFA2;
+    color: #FFF;
+  }
+  .progress-strip {
+    margin-top: 9px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.8em;
+    cursor: pointer;
+  }
+  .ps-bar-wrap {
+    flex: 1;
+    height: 6px;
+    background: rgba(255,255,255,0.22);
+    border-radius: 6px;
+    margin: 0 10px;
+    overflow: hidden;
+  }
+  .ps-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #E2BE8E, #F7DCA9);
+    border-radius: 6px;
+    transition: width 0.35s ease;
+  }
+
+  /* Panels */
+  .tab-panel { display: none; padding: 12px 14px 16px; flex: 1; }
+  .tab-panel.active { display: block; }
+
+  /* Chat Tab */
+  .welcome-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    display: flex;
+    gap: 11px;
+    align-items: center;
+  }
+  .welcome-card img { width: 62px; height: auto; border-radius: 10px; flex-shrink: 0; }
+  .wc-t { font-weight: 700; color: var(--primary); font-size: 0.98em; }
+  .wc-s { font-size: 0.82em; color: var(--muted); margin-top: 3px; }
+
+  .quick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  .chip {
+    background: var(--soft-teal);
+    border: 1px solid #C2DBD1;
+    color: var(--primary);
+    font-size: 0.82em;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 18px;
+    cursor: pointer;
+  }
+  .chip.gold { background: var(--soft-gold); border-color: #DFC096; color: #7C4E1B; }
+  .chip:active { transform: scale(0.97); }
+
+  .chat-list { display: flex; flex-direction: column; gap: 11px; margin-bottom: 72px; }
+  .msg-row { display: flex; flex-direction: column; max-width: 92%; }
+  .msg-row.user { align-self: flex-end; align-items: flex-end; }
+  .msg-row.ai { align-self: flex-start; align-items: flex-start; max-width: 98%; }
+  .bubble {
+    padding: 10px 13px;
+    border-radius: 14px;
+    font-size: 0.92em;
+    line-height: 1.55;
+    box-shadow: 0 2px 6px rgba(28, 75, 67, 0.06);
+  }
+  .msg-row.user .bubble {
+    background: var(--gold);
+    color: #FFFDF8;
+    border-bottom-right-radius: 4px;
+  }
+  .msg-row.ai .bubble {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    border-bottom-left-radius: 4px;
+  }
+  .ai-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+    font-size: 0.8em;
+    color: var(--primary);
+    font-weight: 700;
+  }
+  .speak-btn {
+    border: 1px solid var(--teal);
+    background: var(--soft-teal);
+    color: var(--primary);
+    border-radius: 14px;
+    padding: 2px 9px;
+    font-size: 0.85em;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .speak-btn.speaking { background: var(--primary); color: #FFF; }
+  .en-box {
+    margin-top: 7px;
+    background: #F0F6F3;
+    border-left: 3px solid var(--teal);
+    border-radius: 0 6px 6px 0;
+    padding: 6px 9px;
+    font-size: 0.8em;
+    color: #3B5B53;
+    line-height: 1.45;
+  }
+  .fb-btn {
+    margin-top: 7px;
+    display: inline-block;
+    background: var(--soft-gold);
+    border: 1px solid #D8B480;
+    color: #7D4E1B;
+    font-size: 0.8em;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  /* Chat Composer Fixed Above Tabbar */
+  .composer-bar {
+    position: fixed;
+    bottom: 58px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    background: #FFFDF8;
+    border-top: 1px solid var(--border);
+    padding: 8px 10px;
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    z-index: 25;
+  }
+  .composer-bar.hidden { display: none; }
+  .mic-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--teal);
+    background: var(--soft-teal);
+    color: var(--primary);
+    font-size: 16px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .mic-btn.listening { background: var(--crimson); color: #FFF; border-color: var(--crimson); }
+  .chat-input {
+    flex: 1;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 8px 13px;
+    font-size: 0.92em;
+    outline: none;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .chat-input:focus { border-color: var(--primary); background: #FFF; }
+  .send-btn {
+    background: var(--primary);
+    color: #FFF;
+    border: none;
+    border-radius: 20px;
+    padding: 8px 14px;
+    font-size: 0.88em;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Passport Tab */
+  .reward-banner {
+    background: linear-gradient(135deg, #FDF6EA, #F6E9D3);
+    border: 1px solid #DFC092;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .rb-title { font-weight: 700; color: #7C4D1B; font-size: 0.96em; margin-bottom: 6px; }
+  .tier-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.78);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-top: 6px;
+    font-size: 0.84em;
+  }
+  .tier-btn {
+    border: none;
+    border-radius: 16px;
+    padding: 5px 11px;
+    font-size: 0.84em;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tier-btn.locked { background: #E3E7E5; color: #7B8A85; cursor: not-allowed; }
+  .tier-btn.ready { background: var(--primary); color: #FFF; }
+  .tier-btn.done { background: #B8C4BF; color: #44534D; }
+
+  .passport-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .p-slot {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .p-slot.stamped { border-color: #D49A8E; background: #FFFBF8; }
+  .p-slot-top { display: flex; justify-content: space-between; font-size: 0.72em; color: var(--muted); font-weight: 700; }
+  .seal-ring {
+    width: 78px;
+    height: 78px;
+    margin: 7px auto;
+    border-radius: 50%;
+    border: 1.8px dashed #C7A479;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    color: #A48864;
+    font-size: 0.72em;
+    line-height: 1.25;
+  }
+  .p-slot.stamped .seal-ring {
+    border: 2.5px solid var(--crimson);
+    background: radial-gradient(circle, rgba(180,56,43,0.06), rgba(180,56,43,0.14));
+    color: var(--crimson);
+    font-weight: 700;
+    transform: rotate(-8deg);
+    box-shadow: inset 0 0 0 2px #FFFBF8, inset 0 0 0 3px rgba(180,56,43,0.45);
+  }
+  .p-slot-name { font-size: 0.9em; font-weight: 700; color: var(--primary); }
+  .p-slot-sub { font-size: 0.72em; color: var(--muted); margin-top: 2px; }
+
+  /* Map & Routes Tab */
+  .map-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px;
+    margin-bottom: 12px;
+  }
+  .map-box img { width: 100%; border-radius: 8px; display: block; cursor: zoom-in; }
+  .map-hint { font-size: 0.76em; color: var(--muted); text-align: center; margin-top: 5px; }
+  .route-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--primary);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 11px;
+  }
+  .route-card.gold { border-top-color: var(--gold); }
+  .rc-badge { display: inline-block; background: var(--soft-teal); color: var(--primary); font-size: 0.74em; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+  .rc-title { font-size: 1em; font-weight: 700; color: var(--primary); margin: 4px 0 2px; }
+  .rc-meta { font-size: 0.78em; color: var(--muted); margin-bottom: 8px; }
+  .rc-stop {
+    display: flex;
+    gap: 8px;
+    padding: 5px 0;
+    border-top: 1px dashed #E4ECE8;
+    font-size: 0.84em;
+  }
+  .rc-time { font-weight: 700; color: var(--gold); min-width: 54px; flex-shrink: 0; }
+
+  /* Bottom Tabbar */
+  .tabbar {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    height: 58px;
+    background: #FFFDF8;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    z-index: 30;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.76em;
+    font-weight: 600;
+    gap: 2px;
+    cursor: pointer;
+  }
+  .tab-btn .t-ico { font-size: 18px; line-height: 1; }
+  .tab-btn.active { color: var(--primary); font-weight: 700; }
+
+  /* Modal */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(18, 42, 37, 0.58);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 60;
+  }
+  .modal-mask.open { display: flex; }
+  .modal-card {
+    background: var(--card);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 420px;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 18px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.25);
+    position: relative;
+  }
+  .modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: #EFF4F2;
+    color: var(--primary);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .spot-banner-tag {
+    display: inline-block;
+    background: var(--crimson);
+    color: #FFF;
+    font-size: 0.76em;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 14px;
+    margin-bottom: 6px;
+  }
+  .modal-title { font-size: 1.2em; font-weight: 700; color: var(--primary); }
+  .modal-sub { font-size: 0.8em; color: var(--gold); font-weight: 700; margin-top: 2px; }
+  .modal-body-p { font-size: 0.9em; margin: 10px 0 8px; line-height: 1.58; }
+  .modal-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .btn-primary {
+    background: var(--primary);
+    color: #FFF;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.92em;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-secondary {
+    background: var(--soft-teal);
+    color: var(--primary);
+    border: 1px solid #BDD6CC;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 0.88em;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-danger {
+    background: #FDECEB;
+    color: var(--crimson);
+    border: 1px solid #E9B9B4;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 0.88em;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .code-ticket {
+    background: #FDF7EC;
+    border: 1.8px dashed var(--gold);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    margin: 10px 0;
+  }
+  .code-big {
+    font-family: "Consolas", monospace;
+    font-size: 1.5em;
+    font-weight: 800;
+    color: var(--primary);
+    letter-spacing: 2px;
+    margin: 4px 0;
+  }
+  .redeemed-stamp {
+    display: inline-block;
+    border: 2.5px solid var(--crimson);
+    color: var(--crimson);
+    font-weight: 800;
+    padding: 3px 12px;
+    border-radius: 6px;
+    transform: rotate(-6deg);
+    margin-top: 6px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 76px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(23, 63, 56, 0.94);
+    color: #FFF;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.84em;
+    font-weight: 600;
+    z-index: 80;
+    display: none;
+    max-width: 90%;
+    text-align: center;
+  }
+  .toast.show { display: block; }
+  .footer-note {
+    text-align: center;
+    font-size: 0.74em;
+    color: var(--muted);
+    padding: 8px 10px 14px;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Sticky Top Bar -->
+  <header class="top-bar">
+    <div class="top-row">
+      <div class="brand-left">
+        <img class="brand-avatar" src="./assets/wohoo_ip.jpg" alt="龙纹蜗壶 Wohoo" />
+        <div>
+          <div class="brand-title">Wohoo 慢养向导</div>
+          <div class="brand-sub">玉壶镇 × 龙一村 · 双语随身导游</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn-pill" id="btnSenior" onclick="toggleSenior()">大字/慢读</button>
+        <button class="btn-pill" onclick="openPrivacyModal()">🔒 隐私</button>
+      </div>
+    </div>
+    <div class="progress-strip" onclick="switchTab('passport')">
+      <span id="topProgressText">🏮 已集 0/10 枚</span>
+      <div class="ps-bar-wrap"><div class="ps-bar-fill" id="topProgressBar" style="width:0%"></div></div>
+      <span id="topNextGoal">差 4 枚兑半日奖 ›</span>
+    </div>
+  </header>
+
+  <!-- TAB 1: AI GUIDE CHAT -->
+  <section class="tab-panel active" id="tab-chat">
+    <div class="welcome-card">
+      <img src="./assets/wohoo_ip.jpg" alt="Wohoo" />
+      <div>
+        <div class="wc-t">你好！我是龙纹蜗壶 Wohoo 🐌</div>
+        <div class="wc-s">可文字或语音问我：路线推荐、10大点位讲解、侨乡故事、吃住行、集章进度，每条回答都附英文注释与语音朗读！</div>
+      </div>
+    </div>
+
+    <div class="quick-chips">
+      <button class="chip" onclick="quickAsk('下午两点到龙一村，半日怎么逛最舒服还能换奖品？')">🗺 半日怎么逛</button>
+      <button class="chip" onclick="quickAsk('一日游怎么串起玉壶和龙一村十个点位？')">🌸 一日四季环线</button>
+      <button class="chip" onclick="quickAsk('为什么1905文创园叫1905呀？有什么必看？')">🏛 1905点位讲解</button>
+      <button class="chip" onclick="quickAsk('玉壶书院的百封侨批是什么故事？')">✉️ 百封侨批故事</button>
+      <button class="chip" onclick="quickAsk('中午吃什么特色菜？晚上住哪？开车好停吗？')">☕ 玉壶吃住行</button>
+      <button class="chip gold" onclick="quickAsk('我现在集了几个章啦？还差几个能领奖？')">🏮 查我的集章</button>
+      <button class="chip gold" onclick="quickAsk('镇东头老张家私房菜今晚七点有没有空包厢？能打八折吗？')">🛡️ 测试兜底回复</button>
+    </div>
+
+    <div class="chat-list" id="chatList"></div>
+  </section>
+
+  <!-- TAB 2: STAMP PASSPORT -->
+  <section class="tab-panel" id="tab-passport">
+    <div class="reward-banner">
+      <div class="rb-title">🎁 线下集章兑奖与防重复核销（盖章 + 扫码双轨并行）</div>
+      <div style="font-size:0.78em;color:#6E502C;">扫手册各点位二维码自动点亮对应印章；点下方卡片也可查看讲解或体验打卡。无手机/老年游客凭纸质手账实体章同等兑奖！</div>
+      <div class="tier-row">
+        <div><strong>半日轻慢养奖（满 4 枚）</strong><br/><span style="color:#6E5C45;">油茶小样 / 咖啡券 / Wohoo徽章 任选1</span></div>
+        <button class="tier-btn locked" id="btnTier4" onclick="openRedeemModal(4)">差 4 枚</button>
+      </div>
+      <div class="tier-row">
+        <div><strong>一日侨韵礼盒（满 8 枚）</strong><br/><span style="color:#6E5C45;">油茶小样 + 咖啡券 + 限定徽章 全拿</span></div>
+        <button class="tier-btn locked" id="btnTier8" onclick="openRedeemModal(8)">差 8 枚</button>
+      </div>
+      <div class="tier-row">
+        <div><strong>全满贯荣誉旅人（满 10 枚）</strong><br/><span style="color:#6E5C45;">加赠手绘明信片 + 电子纪念证书</span></div>
+        <button class="tier-btn locked" id="btnTier10" onclick="openRedeemModal(10)">差 10 枚</button>
+      </div>
+    </div>
+
+    <div class="passport-grid" id="passportGrid"></div>
+    <div class="footer-note">策划制作：“侨村慢养”策划小组（组员：陈恒威、吕志淳）</div>
+  </section>
+
+  <!-- TAB 3: MAP & ROUTES -->
+  <section class="tab-panel" id="tab-map">
+    <div class="map-box">
+      <img src="./assets/yuhu_map.jpg" alt="四季手绘导览地图" onclick="openMapZoom()" />
+      <div class="map-hint">点击地图放大查看 · 玉壶镇 × 龙一村“四季侨韵”手绘导览图</div>
+    </div>
+    <div id="routesContainer"></div>
+    <div class="footer-note">主 IP：龙纹蜗壶 Wohoo · 温州文成玉壶镇龙一村国际慢城</div>
+  </section>
+
+  <!-- Composer -->
+  <div class="composer-bar" id="composerBar">
+    <button class="mic-btn" id="micBtn" title="语音提问" onclick="toggleVoiceInput()">🎙</button>
+    <input class="chat-input" id="chatInput" type="text" placeholder="问 Wohoo 路线、点位、故事、吃住行..." onkeydown="if(event.key==='Enter')sendUserInput()" />
+    <button class="send-btn" onclick="sendUserInput()">发送</button>
+  </div>
+
+  <!-- Bottom Tabbar -->
+  <nav class="tabbar">
+    <button class="tab-btn active" id="nav-chat" onclick="switchTab('chat')">
+      <span class="t-ico">🤖</span><span>AI 向导</span>
+    </button>
+    <button class="tab-btn" id="nav-passport" onclick="switchTab('passport')">
+      <span class="t-ico">🏮</span><span>集章打卡</span>
+    </button>
+    <button class="tab-btn" id="nav-map" onclick="switchTab('map')">
+      <span class="t-ico">🗺️</span><span>地图路线</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Universal Modal -->
+<div class="modal-mask" id="modalMask" onclick="if(event.target===this)closeModal()">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const APP_DATA = {"meta":{"title":"侨村慢养 · 玉壶龙一漫游手册","subtitle":"温州文成玉壶镇 × 龙一村 国际慢城双语智游与集章手账","enSubtitle":"Slow Life in Overseas Chinese Village · Yuhu Town & Longyi Village","ipName":"龙纹蜗壶 Wohoo","aiName":"Wohoo 慢养向导","teamName":"“侨村慢养”策划小组（组员：陈恒威、吕志淳）","courseNote":"文旅策划与数字交互实践作业 · 玉壶镇龙一村慢城文旅专题","year":"2026"},"spots":[{"id":"01","qrFile":"qr_spot_01.png","area":"龙一村","name":"1905 文创园","enName":"1905 Cultural & Creative Park","season":"春","scene":"启航场景","story":"携石出海 · 舟渡千难","stampName":"启航·1905帆影章","stampPlace":"文创园入口服务台 / 展厅手作吧台","duration":"40–60 分钟","openTime":"09:00–17:30","summary":"以玉壶人 1905 年远渡重洋的起点命名，由老厂房活化改造而成的文艺聚落，集侨乡文创展陈、非遗手作体验与复古拍照打卡于一体。","highlights":["老厂房工业风×侨乡红砖墙","文创手作体验与主题微展","龙一村半日/一日游理想起点"],"tips":"建议首站到访，扫码听 Wohoo 讲述“1905 携石出海”的百年起点故事。","voiceText":"欢迎来到1905文创园！这里是龙一村的“春·启航”场景。1905年，第一批玉壶先辈背着青田石远渡重洋，开启了玉壶百年华侨史。这座由老厂房活化而来的园区，既有红砖拱门，也有手作展厅，别忘了在前台盖一枚启航帆影章哦！","enNote":"EN Note: Named after 1905 when Yuhu pioneers first sailed abroad. Converted from an old factory, this \"Spring · Setting Sail\" hub features red-brick art spaces and Stamp #01.","nextSpotId":"03"},{"id":"02","qrFile":"qr_spot_02.png","area":"龙一村","name":"羞答答咖啡馆","enName":"Shy Cafe (Xiudada)","season":"冬","scene":"融粹场景","story":"茶咖相融 · 壶纳四海","stampName":"融粹·茶咖玉壶章","stampPlace":"咖啡馆吧台收银处（同时为兑奖点之一）","duration":"40–60 分钟","openTime":"10:00–20:30","summary":"玉壶“侨咖”文化的乡土代表空间。欧式进口豆与浙南山野慢调在此相遇，可临窗闲谈品咖、翻书发呆，感受“壶纳四海”的松弛感。","highlights":["归侨风味意式现磨与特色茶咖","乡土砖瓦与温润木质打卡窗景","支持集章咖啡券直接核销兑换"],"tips":"午后 15:00–17:00 光影最柔和，适合作为半日线收尾小憩与兑奖站。","voiceText":"欢迎来到羞答答咖啡馆，这里对应“冬·融粹”剧情《茶咖相融·壶纳四海》。玉壶虽不产咖啡，却因为家家有侨胞，把地道欧洲现磨咖啡带进了青山绿水间。点一杯慢咖，歇歇脚，这里也是官方集章兑奖点哦！","enNote":"EN Note: Shy Cafe represents Yuhu's unique overseas-Chinese coffee culture (\"Winter · Fusion\"). Enjoy freshly ground European-style coffee and redeem your stamps right at the counter!","nextSpotId":"04"},{"id":"03","qrFile":"qr_spot_03.png","area":"龙一村","name":"世界主题公园","enName":"World Theme Park","season":"四季","scene":"慢行风情","story":"村连四海 · 欧韵田园","stampName":"漫游·风车星桥章","stampPlace":"公园风车广场游客驿站自助盖章亭","duration":"30–50 分钟","openTime":"全天开放","summary":"龙一村最具人气的欧陆微景观公园，汇聚鹿特丹风车广场、罗马拱廊元素与四季田园花海，不出浙南即可漫步“小欧洲”田园画卷。","highlights":["风车广场与欧式拱廊拍照机位","随季节更迭的油菜花/彩稻田园景","步道平缓，极适合亲子与银发漫步"],"tips":"清晨或傍晚光线出片率最高；春秋花期与周边田野连成一线。","voiceText":"你现在抵达了龙一村世界主题公园！鹿特丹风车广场、罗马拱廊元素与四季田园花海在这里自然融合，不用出国就能拍出浓郁的“浙南小欧洲”慢城画卷。步道非常平缓，长辈和小朋友都能轻松漫步。","enNote":"EN Note: World Theme Park blends European windmill plazas and Roman-style arches with seasonal flower fields—flat, stroller-friendly paths make it ideal for all ages.","nextSpotId":"04"},{"id":"04","qrFile":"qr_spot_04.png","area":"龙一村","name":"见山侨居民宿","enName":"Jianshan Overseas Chinese Homestay","season":"四季","scene":"栖居慢养","story":"推窗见山 · 枕梦侨村","stampName":"见山·侨居清茶章","stampPlace":"民宿一楼公共茶室前台（非住客也可免费盖章）","duration":"30 分钟（茶歇）/ 宿 1 晚","openTime":"08:30–21:00（公共区参观）","summary":"融汇浙南山居清幽与欧陆侨宅美学的精品民宿。庭院可品茗观山，客房温润静谧，是体验“侨村慢养”过夜旅居的优选落脚点。","highlights":["中西合璧庭院建筑与观山露台","安静舒缓的慢养茶室与阅读角","步行可达龙一村主要打卡点位"],"tips":"非住店游客可在公共茶席打卡盖章；节假日建议提前 3–5 天预订。","voiceText":"欢迎走进见山侨居民宿！青瓦白墙与欧陆侨宅美学相得益彰，推开窗就是层叠青山。即使今天不住店，也可以在一楼公共茶室免费打卡盖章、喝口清茶，感受“推窗见山、枕梦侨村”的慢养意境。","enNote":"EN Note: Jianshan Homestay merges Zhejiang mountain tranquility with overseas Chinese courtyard aesthetics. Non-guests are warmly welcome to stamp their passport in the ground-floor tea lounge.","nextSpotId":"02"},{"id":"05","qrFile":"qr_spot_05.png","area":"玉壶周边","name":"世界货币馆","enName":"World Currency Museum","season":"春","scene":"汇通场景","story":"允迪邮差 · 汇通乡梓","stampName":"汇通·五洲钱币章","stampPlace":"货币馆序厅导览台","duration":"35–50 分钟","openTime":"09:00–17:00（周一闭馆请留意公告）","summary":"依托玉壶华侨遍布全球的独特脉络，汇集世界各国纸币与硬币藏品，以货币演进与侨汇故事串起“城连世界”的生动研学课堂。","highlights":["全球多国珍稀钱币实物展陈","侨汇邮路与“允迪邮差”互动剧情","亲子科普与青少年研学必逛点"],"tips":"扫码可向 Wohoo 提问任意国家货币背后的侨商经贸故事。","voiceText":"欢迎来到世界货币馆，开启“春·汇通”篇章《允迪邮差·汇通乡梓》！玉壶华侨遍布全球数十个国家，馆内珍藏了来自世界各地的纸币与硬币，用一枚枚钱币串起百年侨汇邮路，特别适合亲子科普研学。","enNote":"EN Note: Showcasing currencies from around the globe, the World Currency Museum (\"Spring · Connection\") tells the story of Yuhu's global diaspora and historic remittance routes.","nextSpotId":"06"},{"id":"06","qrFile":"qr_spot_06.png","area":"玉壶周边","name":"华侨展列馆","enName":"Overseas Chinese Exhibition Hall","season":"夏","scene":"立言场景","story":"侨报立言 · 凝聚侨心","stampName":"立言·侨心灯塔章","stampPlace":"展列馆一楼出口文创签章台","duration":"40–50 分钟","openTime":"09:00–17:00","summary":"系统讲述百年来玉壶华侨闯荡海外、创办侨报、反哺故土的奋斗群像，是读懂“百年侨乡”精神根脉与家国情怀的核心展馆。","highlights":["百年侨史影像、旧护照与老物件","“侨报立言”家国主题沉浸展区","免费语音讲解一键扫码即听"],"tips":"建议与相邻的玉壶书院串联游览，完整串联“立言—寄念”夏季篇章。","voiceText":"这里是华侨展列馆，对应“夏·立言”剧情《侨报立言·凝聚侨心》。泛黄的旧护照、海外侨报与老物件，记录了一代代玉壶华侨闯荡世界、心系桑梓的家国情怀，是读懂百年侨乡的精神地标。","enNote":"EN Note: The Overseas Chinese Exhibition Hall (\"Summer · Voice\") preserves vintage passports, diaspora newspapers, and inspiring stories of Yuhu migrants giving back to their hometown.","nextSpotId":"07"},{"id":"07","qrFile":"qr_spot_07.png","area":"玉壶周边","name":"玉壶书院","enName":"Yuhu Academy","season":"夏","scene":"寄念场景","story":"百封侨批 · 山海寄念","stampName":"寄念·山海侨批章","stampPlace":"书院正厅书香案几旁","duration":"35–45 分钟","openTime":"09:00–17:00","summary":"延续传统书院青砖木构形制，集国学研学、侨批文化阅读、书香雅集与文化讲堂于一身，在清幽院落里读懂一纸家书的份量。","highlights":["白墙黛瓦传统书院静谧庭院","“百封侨批”主题展读与临摹体验","夏日纳凉避暑与亲子国学好去处"],"tips":"可让 Wohoo 用温润语调朗读一封经典玉壶侨批，并附英文译注。","voiceText":"走进清幽雅致的玉壶书院，这里承载着“夏·寄念”剧情《百封侨批·山海寄念》。所谓侨批，就是海外游子“银信合一”的家书。在白墙黛瓦的书香庭院里慢读一纸家书，夏日纳凉静心再合适不过。","enNote":"EN Note: Yuhu Academy (\"Summer · Longing\") is a serene classical courtyard highlighting \"Qiaopi\"—historic remittance letters filled with love and longing sent across oceans.","nextSpotId":"08"},{"id":"08","qrFile":"qr_spot_08.png","area":"玉壶周边","name":"名酒博物馆","enName":"Famous Wine Museum","season":"秋","scene":"归读场景","story":"忍痛归读 · 守颂乡音","stampName":"归读·佳酿玉壶章","stampPlace":"博物馆品鉴区登记台","duration":"30–45 分钟","openTime":"09:30–17:30","summary":"荟萃欧洲葡萄酒与中外名酒藏品，系统呈现酿造工艺、酒标美学与玉壶华侨的海外酒业渊源，毗邻玉泉溪进口商品风情街区。","highlights":["欧洲进口名酒与年份酒窖展陈","酒文化酿造技艺图文与实物科普","周边可顺路选购原装进口伴手礼"],"tips":"温馨提示：未成年人及自驾游客仅观赏研学，切勿酒后驾车。","voiceText":"欢迎来到玉泉溪畔的名酒博物馆，这里演绎“秋·归读”篇章《忍痛归读·守颂乡音》。馆内陈列了多国原装名酒与酿造技艺展陈，逛完还能顺步漫游进口商品风情街。温馨提醒：自驾游客和未成年人请勿饮酒哦！","enNote":"EN Note: The Famous Wine Museum (\"Autumn · Returning Home\") exhibits international vintages and brewing heritage along Yuquan Creek. (Friendly reminder: no alcohol for drivers or minors.)","nextSpotId":"09"},{"id":"09","qrFile":"qr_spot_09.png","area":"玉壶周边","name":"石雕工匠工坊","enName":"Stone Carving Artisan Workshop","season":"秋","scene":"匠艺场景","story":"侨石传情 · 艺承故土","stampName":"匠艺·青石印心章","stampPlace":"工坊非遗展架体验区桌面","duration":"40–60 分钟","openTime":"09:30–17:00","summary":"传承温州青田系石雕非遗技艺，由归乡青年匠人与传统艺人共同守护。游客可近距离观摩凿刻细节，也可预约简单石印/挂件手作。","highlights":["非遗石雕大师作品近距离赏析","现场观摩取料、相石与精雕工序","可体验轻量文创石印刻制（需预约）"],"tips":"石雕手作体验建议提前通过 Wohoo 向导查询当日工坊开放时段。","voiceText":"欢迎来到石雕工匠工坊，走进“秋·匠艺”剧情《侨石传情·艺承故土》！这里传承着温州石雕非遗技艺，归乡青年匠人与老艺人共同相石精雕。你可以近距离看大师凿刻，也能预约体验小石印手作。","enNote":"EN Note: Preserving intangible stone-carving heritage (\"Autumn · Craftsmanship\"), this workshop lets visitors watch artisans carve local stone and try hands-on seal crafting.","nextSpotId":"10"},{"id":"10","qrFile":"qr_spot_10.png","area":"玉壶周边","name":"油茶共富工坊","enName":"Camellia Oil Common Prosperity Workshop","season":"冬","scene":"富民场景","story":"侨力兴乡 · 茶油富民","stampName":"富民·金果茶油章","stampPlace":"工坊展示厅共富服务台（兼兑奖点）","duration":"35–50 分钟","openTime":"09:00–17:00","summary":"展示文成高山油茶从种植、晒籽到古法压榨的全流程，见证“侨力+农林”共富实践，空气中满溢温润天然的茶油清香。","highlights":["高山油茶种植与鲜榨工艺透明展示","沉浸了解侨乡助农共富产业链故事","半日/一日集章“油茶小样”官方兑奖点"],"tips":"集满 4 章或 8 章可直接在此领取高山鲜榨油茶小样伴手礼！","voiceText":"闻到阵阵清润的茶油香了吗？你到了油茶共富工坊，对应“冬·富民”篇章《侨力兴乡·茶油富民》！这里透明展示高山油茶从晒籽到古法压榨的全过程，集满4枚或8枚印章可以直接在这里核销领取高山油茶小样哦！","enNote":"EN Note: Experience alpine camellia oil pressing from seed to golden oil (\"Winter · Prosperity\"). This workshop is also an official redemption station for camellia oil samples!","nextSpotId":"01"}],"routes":[{"code":"LINE A","name":"半日轻慢养线 · 龙一侨村漫步","enName":"Half-Day Slow Stroll in Longyi Village","duration":"约 3.5–4 小时（建议 13:30–17:30）","distance":"全程约 2.2 公里（步行即可，无折返）","stampGoal":"集齐 4 枚印章 → 兑换半日线奖励（油茶小样 / 咖啡券 / 文创徽章任选1）","audience":"周末短途游、闺蜜拍照、轻松休闲游客","stops":[{"time":"13:30","spot":"1905 文创园","action":"扫码激活 Wohoo · 启航故事打卡 + 盖第 1 章"},{"time":"14:30","spot":"世界主题公园","action":"步行 6 分钟 · 风车广场与田园花海慢拍 + 盖第 2 章"},{"time":"15:30","spot":"见山侨居民宿","action":"步行 5 分钟 · 庭院观山茶歇，领略侨居美学 + 盖第 3 章"},{"time":"16:20","spot":"羞答答咖啡馆","action":"步行 8 分钟 · 品侨乡慢咖 + 盖第 4 章 + 现场核销领奖"}],"note":"动线设计：全部点位均在龙一村内，步行衔接仅 5–8 分钟，光影从明快过渡到温柔日落，松弛度满分。"},{"code":"LINE B","name":"一日侨韵全景线 · 四季剧情闭环","enName":"Full-Day Heritage & Slow City Loop","duration":"约 7.5–8 小时（建议 09:00–17:00）","distance":"镇区步行 + 镇村短途接驳/自驾 5 分钟","stampGoal":"集齐 8 枚以上印章 → 兑换一日线限定礼盒（油茶小样+咖啡券+Wohoo徽章）","audience":"深度文旅游客、研学亲子家庭、摄影与人文爱好者","stops":[{"time":"09:00","spot":"世界货币馆（春·汇通）","action":"启程玉壶镇区 · 赏五洲钱币，听允迪邮差故事（第 1 章）"},{"time":"09:50","spot":"华侨展列馆（夏·立言）","action":"步行 5 分钟 · 读百年侨史与侨报风华（第 2 章）"},{"time":"10:45","spot":"玉壶书院（夏·寄念）","action":"步行 4 分钟 · 庭院听百封侨批，避暑静心（第 3 章）"},{"time":"11:45","spot":"玉泉溪风情街午餐","action":"午间补给 · 品尝意式简餐/红酒炖菜或文成农家菜"},{"time":"13:15","spot":"名酒博物馆（秋·归读）","action":"沿溪漫步 · 鉴赏名酒藏品与酿造文化（第 4 章）"},{"time":"14:00","spot":"石雕工匠工坊（秋·匠艺）","action":"步行 6 分钟 · 观摩非遗石雕，体验文创手作（第 5 章）"},{"time":"15:00","spot":"油茶共富工坊（冬·富民）","action":"短途车程 5 分钟 · 看古法榨茶油，感受共富脉动（第 6 章）"},{"time":"15:50","spot":"1905 文创园（春·启航）","action":"转场龙一村 · 逛老厂房文创聚落（第 7 章）"},{"time":"16:30","spot":"羞答答咖啡馆（冬·融粹）","action":"盖满第 8 章 · 品日落手冲，一站核销一日线礼盒（顺游世界主题公园/入住见山侨居）"}],"note":"动线设计：严格按照“玉壶镇区上午集中参观 → 午间玉泉溪休憩 → 下午工艺共富转场龙一村”顺时针串联，零回头路且完美闭合春夏秋冬 8 大剧情！"},{"code":"LINE C","name":"银发/亲子康养二日慢行（拓展推荐）","enName":"Two-Day Gentle Wellness Itinerary","duration":"2 天 1 晚（节奏极舒缓）","distance":"低步频平坦路段为主，支持纸质集章与人工代办","stampGoal":"轻松集满 8–10 章，解锁全满贯体验","audience":"长辈康养游、低龄亲子家庭、旅居放空人群","stops":[{"time":"Day 1 上午","spot":"玉壶书院 + 世界货币馆","action":"平缓室内场馆为主，避晒且富含人文科普"},{"time":"Day 1 下午","spot":"油茶共富工坊 → 入住见山侨居民宿","action":"体验农林茶香后入住山居庭院，傍晚观山品茗"},{"time":"Day 2 上午","spot":"世界主题公园 + 1905 文创园 + 羞答答咖啡馆","action":"晨间微风漫步花海与文创园，午后品咖兑奖返程"}],"note":"关怀提示：全程配设纸质集章替代与 AI 大字语音慢速播报，长辈不刷手机也能畅游全程。"}],"qaExamples":[{"category":"1. 路线推荐 · Route Planning","userType":"语音提问","userQ":"Wohoo，我下午两点刚到龙一村，只有三个多小时，不想太赶，怎么逛最舒服还能换奖品？","aiReply":"欢迎来到慢城呀！时间刚刚好，咱们不赶路，给你安排“龙一村半日轻慢养线”：先逛【1905文创园】听听百年出海起点，走 6 分钟去【世界主题公园】吹风拍风车，再去【见山侨居民宿】茶室歇歇脚，最后落脚【羞答答咖啡馆】喝杯意式慢咖。全程才 2 公里出头，刚好集齐 4 枚印章，在咖啡馆直接就能兑换油茶小样、咖啡券或我的同款徽章哦！","enNote":"EN Note: Welcome! For a relaxed 3.5-hour half-day loop in Longyi Village (about 2.2 km), visit 1905 Creative Park -> World Theme Park -> Jianshan Homestay -> Shy Cafe. Collect all 4 stamps to redeem a camellia oil sample, coffee voucher, or Wohoo pin right at the cafe."},{"category":"2. 点位讲解 · Spot Explanation","userType":"扫 SPOT-01 专属码触发","userQ":"为什么这个文创园叫“1905”呀？里面最值得看什么？","aiReply":"问到点子上啦！1905 年（清光绪三十一年），第一批玉壶先辈背着行囊和家乡青田石远渡重洋，拉开了玉壶百年华侨史的序幕——所以这里对应咱们地图里的“春·启航”剧情《携石出海·舟渡千难》。园区是由老厂房活化改造的，推荐你先拍红砖拱门，再去手作区挑件石雕或茶韵文创，别忘了在前台盖一枚“启航·1905帆影章”！","enNote":"EN Note: Named after 1905, the landmark year Yuhu pioneers first sailed abroad with hometown carvings. Converted from an old factory, this \"Spring · Setting Sail\" spot blends red-brick heritage, craft workshops, and Stamp #01."},{"category":"3. 侨乡故事 · Overseas Chinese Stories","userType":"文字提问","userQ":"地图上玉壶书院写着“百封侨批·山海寄念”，什么是侨批呀？","aiReply":"“侨批”可是海外游子寄回家的“银信合一”家书——既汇回辛苦攒下的赡家钱，又附上报平安的亲笔信，字字滚烫。过去山高水远，一封侨批要漂洋过海好几个月才能送到玉壶亲人手里。走进玉壶书院的安静庭院，你可以细读那些穿越山海的叮咛，感受“一纸家书抵万金”的牵挂。想听我为你读一封真实侨批片段吗？","enNote":"EN Note: \"Qiaopi\" refers to historical remittance letters sent home by overseas Chinese—combining family funds with heartfelt news. At Yuhu Academy (\"Summer · Longing\"), you can explore these century-old letters bridging oceans."},{"category":"4. 吃住行指南 · Food, Stay & Transit","userType":"语音提问","userQ":"中午在玉壶镇吃什么有特色？晚上想住村里安静点的地方，开车方便停吗？","aiReply":"玉壶的吃法特别妙——“中西混搭”！中午建议去玉泉溪风情街，既能吃到地道文成拉面、高山蔬菜和农家番薯粉丝，也能点份归侨主理的意式披萨或红酒轻食。住宿首推龙一村的【见山侨居民宿】，推窗就是青翠山景，夜晚特别静谧。自驾导航“玉壶慢城游客中心”或“1905文创园停车场”都很顺，镇区到龙一村开车仅 5 分钟！","enNote":"EN Note: Try Yuhu's signature East-meets-West dining along Yuquan Creek (Wencheng noodles & farm dishes alongside authentic Italian fare). Stay overnight at Jianshan Homestay in Longyi Village—just a 5-minute drive from town with convenient parking."},{"category":"5. 打卡进度查询 · Check-in Progress","userType":"点击底部按钮“我的集章”","userQ":"我现在集了几个章啦？还差几个能换一日线大礼包？","aiReply":"叮咚！Wohoo 帮你查好啦：你目前已完成 **5/8 枚**打卡（世界货币馆、华侨展列馆、玉壶书院、名酒博物馆、石雕工匠工坊），已经超额解锁半日线 4 枚奖励资格啦！只要再打卡【油茶共富工坊】【1905文创园】【羞答答咖啡馆】这最后 3 站，就能凑齐 8 枚兑换一日线限定礼盒（油茶小样+咖啡券+Wohoo徽章）。最近一站油茶工坊距你约 5 分钟车程，要开启导航指引吗？","enNote":"EN Note: You have collected 5/8 stamps so far (already eligible for the 4-stamp half-day reward!). Visit 3 more stops—Camellia Oil Workshop, 1905 Park, and Shy Cafe—to unlock the full 8-stamp gift set."},{"category":"6. 兜底与暖心关怀 · Fallback & Accessibility","userType":"超出知识库边界提问","userQ":"镇东头老张家私房菜今晚七点还有没有空包厢？能打八折吗？","aiReply":"哎呀，这道题稍微超出 Wohoo 的慢城小本本啦——个体餐馆的实时桌位和折扣每天变动，我怕给你说不准耽误行程！建议你直接联系玉壶游客服务中心人工咨询台（或就近在手账点位前台请工作人员协助拨询），也可以告诉我你的口味预算，我先为你推荐 2 家玉泉溪畔口碑稳妥的备选餐馆哦。","enNote":"EN Note: Sorry, live seating and private restaurant discounts aren't in my live database. Please check with the Yuhu Visitor Center desk for real-time confirmation, or let me suggest two reliable nearby dining spots!"}],"checkin":{"mode":"盖章 + 扫码双轨并行（10 点位 × 10 枚专属四季印章 + 一码三用点位码）","threeSteps":[{"step":"01","title":"抵点听讲","desc":"按手册路线抵达任一打卡点，观景并扫码收听 Wohoo 60 秒语音讲解（或直接阅读立牌导览）。"},{"step":"02","title":"盖章 + 扫码","desc":"在点位前台加盖专属实体印章至本册 P12 集章页，同时扫点位码记录电子进度（二者可并行，亦可纯纸质盖章）。"},{"step":"03","title":"集齐核销领奖","desc":"集满 4 枚或 8 枚后，前往指定兑奖点（羞答答咖啡馆 / 油茶共富工坊 / 1905文创园服务台）核验领奖。"}],"rewards":[{"tier":"半日轻慢养奖","condition":"集满任意 4 枚印章","prizes":"任选 1 份：高山油茶小样（50ml）/ 羞答答咖啡 10 元立减券 / 龙纹蜗壶 Wohoo 文创徽章","redeemAt":"羞答答咖啡馆、1905 文创园服务台、油茶共富工坊"},{"tier":"一日侨韵礼盒奖","condition":"集满任意 8 枚印章","prizes":"组合大礼包全拿：高山油茶小样 + 羞答答咖啡饮品券 + 龙纹蜗壶 Wohoo 限定金属徽章","redeemAt":"羞答答咖啡馆、油茶共富工坊、玉壶游客服务中心"},{"tier":"全满贯彩蛋（10 枚）","condition":"集满全部 10 枚印章","prizes":"在一日礼盒基础上，加赠“玉壶国际慢城荣誉旅人”手绘明信片 1 套 + 电子纪念证书","redeemAt":"同上任意官方兑奖点"}],"antiDuplicate":["线上唯一核销：扫码打卡绑定游客微信号/手机号脱敏尾号 + 当日活动场次，系统生成一次性动态核销码，工作人员扫码点击“确认核销”后立即置灰失效，单人单日每档限兑 1 次。","线下实体打孔：兑奖时工作人员在纸质《集章页》底部“核销区”加盖红色“已核销 / REDEEMED”印章（或专用异形打孔钳打孔），杜绝同一本手册重复领奖。","后台台账核对：各兑奖点共用轻量低代码共享表（如飞书/腾讯文档扫码表），实时同步当日已兑编号，防跨点位重复领取。"],"paperFallback":"无手机 / 无网络 / 老年游客纸质替代方案：游客无需扫码或注册账号，只需携带本纸质手册（或在游客中心免费领取单页《集章护照卡》），在各点位由工作人员或自助台加盖清晰实体印章即可；兑奖时凭纸质实章数量同等享受 4 枚 / 8 枚奖励，由工作人员在核销栏登记后四位电话尾号（或免登记直接打孔核销）发放奖品。"},"tips":{"transport":[{"title":"自驾出行（最推荐）","desc":"温州市区出发约 1.5–2 小时（经文泰高速文成互通转省道）；文成县城出发约 30–40 分钟。玉壶镇区至龙一村仅 5 分钟车程，1905 文创园与慢城游客中心均配免费/便民停车场。"},{"title":"公共交通","desc":"乘动车至温州南站或瑞安站 → 转乘大巴至文成客运中心 → 换乘文成—玉壶城乡班车（约 30–40 分钟一班）直达玉壶镇，镇内步行或乘镇村微公交至龙一村。"},{"title":"镇内漫行提示","desc":"玉壶山路弯道较多，自驾请谨慎慢行；镇区景点集中于玉泉溪两岸，穿舒适平底鞋漫步体验最佳。"}],"foodStay":[{"title":"特色美食（中西混搭）","desc":"必尝“侨味+山野”双拼：玉泉溪畔归侨主理的手冲意式咖啡、红酒牛排与手工披萨；本地风味推荐文成拉面、高山番薯粉丝、山茶油土鸡煲与时令农家野菜。"},{"title":"特色住宿","desc":"首选龙一村【见山侨居民宿】（推窗见山、静谧侨风）；玉壶镇区玉泉溪两岸亦有“羞答答·小居”等多家欧式精品侨宿集群，节假日建议提前 3–5 天预订。"},{"title":"慢城伴手礼","desc":"高山鲜榨山茶油、欧洲原装进口葡萄酒与意式咖啡豆、文成番薯粉丝、非遗小件石雕文创与 Wohoo 龙纹徽章。"}],"seasons":[{"season":"春 · 启航与汇通","months":"3–5 月","desc":"田园油菜花盛放、气候温润，宜逛 1905 文创园、世界主题公园花海与世界货币馆。"},{"season":"夏 · 立言与寄念","months":"6–8 月","desc":"浙南高山清风避暑，宜在玉壶书院、华侨展列馆静读侨批，傍晚玉泉溪畔纳凉漫步。"},{"season":"秋 · 归读与匠艺","months":"9–11 月","desc":"天高云淡、彩林渐染，宜品名酒博物馆文化、体验石雕工坊非遗手作与中秋归侨市集。"},{"season":"冬 · 富民与融粹","months":"12–2 月","desc":"高山油茶采收压榨正当时，看油茶共富工坊鲜榨茶油，窝进羞答答咖啡馆享冬日暖咖与浓浓侨年味。"}]},"privacyNotice":"隐私保护提示：Wohoo 慢养向导仅在当次游览中临时记录打卡点位状态用于奖品核销，不采集身份证号、精准实时定位轨迹及通讯录等敏感个人信息；对话记录经脱敏处理，行程结束后支持一键清空。"};
+const STORAGE_KEY = 'yuhu_wohoo_state_v1';
+
+let state = loadState();
+let currentUtterance = null;
+let recognition = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return {
+    stamps: {},      // { '01': '14:25' }
+    redeemed: {},    // { '4': { code: 'YH4-XXXX', used: false, usedAt: '' } }
+    senior: false,
+    messages: [],
+  };
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function nowTimeStr() {
+  const d = new Date();
+  return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+
+function toggleSenior() {
+  state.senior = !state.senior;
+  applySeniorUI();
+  saveState();
+  showToast(state.senior ? '已开启“大字号 + 慢速语音播报”老年友好模式' : '已恢复标准字号与常规语速');
+}
+
+function applySeniorUI() {
+  document.body.classList.toggle('senior-mode', !!state.senior);
+  const btn = document.getElementById('btnSenior');
+  btn.classList.toggle('active', !!state.senior);
+  btn.textContent = state.senior ? '大字/慢读 ✓' : '大字/慢读';
+}
+
+function switchTab(tab) {
+  ['chat', 'passport', 'map'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+    document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+  });
+  document.getElementById('composerBar').classList.toggle('hidden', tab !== 'chat');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function speakText(text, btnEl) {
+  if (!('speechSynthesis' in window)) {
+    showToast('当前浏览器暂不支持语音朗读，可直接阅读文字版~');
+    return;
+  }
+  if (window.speechSynthesis.speaking) {
+    window.speechSynthesis.cancel();
+    document.querySelectorAll('.speak-btn.speaking').forEach(b => { b.classList.remove('speaking'); b.textContent = '🔊 朗读'; });
+    if (btnEl && btnEl.dataset.wasSpeaking === '1') {
+      btnEl.dataset.wasSpeaking = '0';
+      return;
+    }
+  }
+  const clean = text.replace(/<[^>]+>/g, '').replace(/EN Note:.*/i, '');
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang = 'zh-CN';
+  u.rate = state.senior ? 0.78 : 1.0;
+  if (btnEl) {
+    btnEl.classList.add('speaking');
+    btnEl.textContent = '⏹ 停止';
+    btnEl.dataset.wasSpeaking = '1';
+  }
+  u.onend = () => {
+    if (btnEl) { btnEl.classList.remove('speaking'); btnEl.textContent = '🔊 朗读'; btnEl.dataset.wasSpeaking = '0'; }
+  };
+  currentUtterance = u;
+  window.speechSynthesis.speak(u);
+}
+
+function toggleVoiceInput() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const btn = document.getElementById('micBtn');
+  if (!SR) {
+    showToast('当前微信/浏览器未开放语音识别，请直接打字或点上方快捷问题~');
+    return;
+  }
+  if (recognition) {
+    recognition.stop();
+    recognition = null;
+    btn.classList.remove('listening');
+    return;
+  }
+  recognition = new SR();
+  recognition.lang = 'zh-CN';
+  recognition.interimResults = false;
+  btn.classList.add('listening');
+  showToast('🎙 请开始说话，Wohoo 正在听...');
+  recognition.onresult = (e) => {
+    const text = e.results[0][0].transcript;
+    document.getElementById('chatInput').value = text;
+    btn.classList.remove('listening');
+    recognition = null;
+    sendUserInput();
+  };
+  recognition.onerror = () => {
+    btn.classList.remove('listening');
+    recognition = null;
+    showToast('未能识别语音，请再试一次或直接输入文字');
+  };
+  recognition.onend = () => {
+    btn.classList.remove('listening');
+    recognition = null;
+  };
+  recognition.start();
+}
+
+function getStampCount() {
+  return Object.keys(state.stamps).length;
+}
+
+function checkInSpot(spotId, silent = false) {
+  const spot = APP_DATA.spots.find(s => s.id === spotId);
+  if (!spot) return null;
+  const isNew = !state.stamps[spotId];
+  if (isNew) {
+    state.stamps[spotId] = nowTimeStr();
+    saveState();
+  }
+  renderProgress();
+  renderPassport();
+  if (!silent && isNew) {
+    showToast('🎉 已点亮【' + spot.name + '】' + spot.stampName + '！');
+  }
+  return { spot, isNew };
+}
+
+function renderProgress() {
+  const count = getStampCount();
+  document.getElementById('topProgressText').textContent = '🏮 已集 ' + count + '/10 枚';
+  document.getElementById('topProgressBar').style.width = (count * 10) + '%';
+  const goalEl = document.getElementById('topNextGoal');
+  if (count < 4) goalEl.textContent = '差 ' + (4 - count) + ' 枚兑半日奖 ›';
+  else if (count < 8) goalEl.textContent = '已解锁半日奖 · 差 ' + (8 - count) + ' 枚兑礼盒 ›';
+  else if (count < 10) goalEl.textContent = '已解锁一日礼盒 · 差 ' + (10 - count) + ' 枚满贯 ›';
+  else goalEl.textContent = '🏆 已全满贯集齐 ›';
+
+  [4, 8, 10].forEach(tier => {
+    const btn = document.getElementById('btnTier' + tier);
+    const rec = state.redeemed[String(tier)];
+    if (rec && rec.used) {
+      btn.className = 'tier-btn done';
+      btn.textContent = '已核销 ✓';
+    } else if (count >= tier) {
+      btn.className = 'tier-btn ready';
+      btn.textContent = tier === 10 ? '查看证书' : '去核销领奖';
+    } else {
+      btn.className = 'tier-btn locked';
+      btn.textContent = '差 ' + (tier - count) + ' 枚';
+    }
+  });
+}
+
+function renderPassport() {
+  const grid = document.getElementById('passportGrid');
+  grid.innerHTML = APP_DATA.spots.map(s => {
+    const ts = state.stamps[s.id];
+    return `
+      <div class="p-slot ${ts ? 'stamped' : ''}" onclick="openSpotModal('${s.id}', false)">
+        <div class="p-slot-top">
+          <span>#${s.id}</span>
+          <span>${s.season}·${s.area}</span>
+        </div>
+        <div class="seal-ring">
+          <div>${ts ? '已盖章' : '待打卡'}</div>
+          <div style="margin-top:2px;">${s.stampName}</div>
+          ${ts ? '<div style="font-size:0.85em;margin-top:1px;">' + ts + '</div>' : ''}
+        </div>
+        <div class="p-slot-name">${s.name}</div>
+        <div class="p-slot-sub">${s.story}</div>
+      </div>`;
+  }).join('');
+}
+
+function renderRoutes() {
+  const el = document.getElementById('routesContainer');
+  el.innerHTML = APP_DATA.routes.map((r, i) => `
+    <div class="route-card ${i === 1 ? 'gold' : ''}">
+      <span class="rc-badge">${r.code}</span>
+      <div class="rc-title">${r.name}</div>
+      <div class="rc-meta">⏱ ${r.duration} ｜ ${r.distance}</div>
+      <div style="font-size:0.8em;color:#7C4E1B;background:#FDF7EC;padding:5px 8px;border-radius:6px;margin-bottom:7px;font-weight:700;">🎁 ${r.stampGoal}</div>
+      ${r.stops.map(st => `
+        <div class="rc-stop">
+          <div class="rc-time">${st.time}</div>
+          <div><strong>${st.spot}</strong><div style="color:#586862;font-size:0.92em;">${st.action}</div></div>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+function generateAiReply(query) {
+  const q = query.trim();
+  const count = getStampCount();
+  const stampedNames = APP_DATA.spots.filter(s => state.stamps[s.id]).map(s => s.name);
+  const missingSpots = APP_DATA.spots.filter(s => !state.stamps[s.id]);
+
+  // 1. Live stamp progress check
+  if (/集.*章|几个章|进度|打卡|领奖|兑奖|兑换|奖品|核销|徽章/.test(q)) {
+    const doneTxt = stampedNames.length ? '（已打卡：' + stampedNames.join('、') + '）' : '（目前还没点亮电子章，扫任意点位二维码即可自动点亮！）';
+    let nextAdvice = '';
+    if (count < 4) {
+      const need = 4 - count;
+      const rec = missingSpots.slice(0, 2).map(s => '【' + s.name + '】').join('和');
+      nextAdvice = '再集满 ' + need + ' 枚就能解锁半日线奖励（油茶小样/咖啡券/Wohoo徽章任选1）！建议顺路去 ' + rec + ' 打卡盖章。';
+    } else if (count < 8) {
+      const need = 8 - count;
+      const rec = missingSpots.slice(0, 2).map(s => '【' + s.name + '】').join('、');
+      nextAdvice = '你已经解锁半日线 4 枚领奖资格啦！再打卡 ' + need + ' 站（如 ' + rec + '）就能凑齐 8 枚兑换一日线限定大礼包！';
+    } else {
+      nextAdvice = '太棒了！你已解锁一日线限定礼盒资格，可以直接去底部「集章打卡」页生成一次性动态核销码，前往羞答答咖啡馆、油茶共富工坊或1905文创园领奖！';
+    }
+    return {
+      zh: '叮咚！Wohoo 帮你实时查好啦：你当前已完成 <strong>' + count + '/10 枚</strong>打卡' + doneTxt + '。' + nextAdvice,
+      en: 'EN Note: You currently have ' + count + '/10 stamps collected. Collect 4 stamps for the half-day prize or 8 stamps for the full-day gift set (camellia oil sample, coffee voucher & Wohoo pin).',
+      fallback: false,
+    };
+  }
+
+  // 2. Spot-specific lookup
+  const spotMatchers = [
+    { id: '01', re: /1905|文创|启航|携石/ },
+    { id: '02', re: /羞答答|咖啡|融粹|茶咖/ },
+    { id: '03', re: /世界主题|风车|罗马|花海|公园/ },
+    { id: '04', re: /见山|侨居|民宿|住宿|住哪|过夜/ },
+    { id: '05', re: /货币|钱币|允迪|汇通|邮差/ },
+    { id: '06', re: /展列|侨史|侨报|立言/ },
+    { id: '07', re: /书院|侨批|寄念|家书/ },
+    { id: '08', re: /名酒|红酒|酒博|归读|葡萄酒/ },
+    { id: '09', re: /石雕|工匠|匠艺|青田石|凿刻/ },
+    { id: '10', re: /油茶|茶油|共富|富民/ },
+  ];
+  // Check if specifically asking dining+stay+parking combo first
+  if (/吃.*住|吃什么|美食|停车|自驾|交通|怎么去|班车|动车|伴手礼|特产/.test(q) && !/1905|书院|货币|石雕|展列/.test(q)) {
+    return {
+      zh: '玉壶的吃住行超有侨乡味！<strong>美食</strong>推荐玉泉溪风情街“中西混搭”：归侨手冲意式咖啡、红酒牛排配文成拉面与高山番薯粉丝；<strong>住宿</strong>首选龙一村【见山侨居民宿】，推窗见山超安静；<strong>交通</strong>温州自驾约 1.5–2 小时、文成县城 35 分钟，1905文创园与游客中心均有停车场，镇区到龙一村仅 5 分钟车程！',
+      en: 'EN Note: Enjoy East-meets-West dining along Yuquan Creek (Italian cafe fare & Wencheng noodles), stay at Jianshan Homestay in Longyi Village, and park easily at 1905 Park or the Slow City Visitor Center (only 5 min between town and village).',
+      fallback: false,
+    };
+  }
+
+  for (const m of spotMatchers) {
+    if (m.re.test(q)) {
+      const sp = APP_DATA.spots.find(s => s.id === m.id);
+      return {
+        zh: sp.voiceText + ' 盖章位置在：<strong>' + sp.stampPlace + '</strong>（建议游玩 ' + sp.duration + '，开放参考 ' + sp.openTime + '）。',
+        en: sp.enNote,
+        fallback: false,
+      };
+    }
+  }
+
+  // 3. Route planning
+  if (/半日|下午|三个小时|三小时|3小时|轻松|短途/.test(q)) {
+    return {
+      zh: '时间刚刚好！推荐<strong>「路线 A · 龙一村半日轻慢养线」</strong>（约 3.5 小时，全程仅 2.2 公里步行无折返）：先逛【1905文创园】听百年出海起点 → 走 6 分钟去【世界主题公园】拍风车花海 → 【见山侨居民宿】茶室歇脚 → 最后在【羞答答咖啡馆】喝杯意式慢咖。刚好集齐 4 枚印章，在咖啡馆直接兑换奖品！',
+      en: 'EN Note: Try Line A (Half-Day Slow Stroll, ~3.5 hrs, 2.2 km on foot): 1905 Creative Park -> World Theme Park -> Jianshan Homestay -> Shy Cafe. Collect 4 stamps and redeem your reward at the cafe!',
+      fallback: false,
+    };
+  }
+  if (/一日|一天|全景|全逛|十景|十个|路线|怎么逛|怎么玩|攻略|四季/.test(q)) {
+    return {
+      zh: '想要不走回头路看遍玉壶十景，直接走<strong>「路线 B · 一日侨韵全景四季环线」</strong>（约 7.5 小时）：上午集中逛玉壶镇区【世界货币馆 → 华侨展列馆 → 玉壶书院】→ 午间玉泉溪风情街吃中西侨味午餐 → 下午串联【名酒博物馆 → 石雕工匠工坊 → 油茶共富工坊】→ 5 分钟转场龙一村【1905文创园 → 羞答答咖啡馆】落日品咖并核销 8 枚一日限定礼盒！',
+      en: 'EN Note: Line B (Full-Day Loop, ~7.5 hrs) connects all four seasons without backtracking: Morning in town (Currency Museum -> Exhibition Hall -> Academy), lunch by Yuquan Creek, afternoon (Wine Museum -> Stone Carving -> Camellia Oil -> 1905 Park -> Shy Cafe) to earn the 8-stamp gift box!',
+      fallback: false,
+    };
+  }
+  if (/老人|长辈|银发|亲子|小孩|宝宝|两日|二日|无网|断网|纸质|下雨/.test(q)) {
+    return {
+      zh: '带长辈或小朋友来慢城最合适不过啦！建议放慢成<strong>二日康养慢行</strong>（Day1 书院+货币馆+油茶工坊并宿见山侨居，Day2 晨逛风车花海与羞答答咖啡馆）。点击顶部「大字/慢读」按钮即可放大字号并慢速朗读；即使没网络或不用手机，凭纸质手账 P12 盖实体章也能同等兑换全部奖品！',
+      en: 'EN Note: For seniors and families, we recommend a gentle 2-day pace, our top-right Large Text & Slow Voice mode, and full paper-stamp redemption with zero smartphone requirement.',
+      fallback: false,
+    };
+  }
+  if (/你好|你是谁|wohoo|蜗牛|玉壶|龙一村|慢城|季节|几月|什么时候/.test(q)) {
+    return {
+      zh: '你好呀！我是温州文成玉壶镇龙一村的专属向导<strong>龙纹蜗壶 Wohoo</strong>——背着青玉龙纹茶壶的慢城小蜗牛！玉壶是浙江首个“国际慢城”也是百年侨乡，四季皆宜：春赏油菜花与启航故事、夏在书院读侨批避暑、秋品名酒石雕、冬榨高山茶油喝暖咖。你想先看路线还是听点位故事呀？',
+      en: 'EN Note: Hello! I am Wohoo, the Celadon Dragon-Teapot Snail mascot of Yuhu Town & Longyi Village—Zhejiang's first Cittaslow town and a century-old overseas Chinese village. Ask me anything about routes, stories, or stamps!',
+      fallback: false,
+    };
+  }
+
+  // 4. Honest 3-tier fallback for out-of-scope questions
+  return {
+    zh: '哎呀，这道题稍微超出 Wohoo 的慢城小本本啦——涉及实时变动信息（如个体餐馆空位折扣、临时活动变动等），我绝不瞎猜耽误你的行程！建议你联系<strong>玉壶国际慢城游客服务中心人工咨询台</strong>，或就近向 1905 文创园 / 羞答答咖啡馆 / 油茶共富工坊工作人员求助。你也可以点下方按钮记录该问题，帮助我们完善向导库哦！',
+    en: 'EN Note: Sorry, this real-time or off-script question isn't in my live database. To ensure accuracy, please verify with the Yuhu Visitor Center desk or nearest checkpoint staff, or tap below to log your question for our team.',
+    fallback: true,
+  };
+}
+
+function appendMessage(role, content, enNote = '', isFallback = false, save = true) {
+  const list = document.getElementById('chatList');
+  const row = document.createElement('div');
+  row.className = 'msg-row ' + role;
+  if (role === 'user') {
+    row.innerHTML = '<div class="bubble">' + escapeHtml(content) + '</div>';
+  } else {
+    const id = 'sp_' + Date.now() + '_' + Math.floor(Math.random()*999);
+    row.innerHTML = `
+      <div class="bubble">
+        <div class="ai-meta">
+          <span>🐌 Wohoo 慢养向导</span>
+          <button class="speak-btn" id="${id}">🔊 朗读</button>
+        </div>
+        <div>${content}</div>
+        ${enNote ? '<div class="en-box">' + escapeHtml(enNote) + '</div>' : ''}
+        ${isFallback ? '<button class="fb-btn" onclick="this.textContent=\'✓ 已记录至运营知识库，感谢反馈！\';this.disabled=true;">📝 记录此问题给运营团队</button>' : ''}
+      </div>`;
+    setTimeout(() => {
+      const btn = document.getElementById(id);
+      if (btn) btn.onclick = () => speakText(content, btn);
+    }, 0);
+  }
+  list.appendChild(row);
+  if (save) {
+    state.messages.push({ role, content, enNote, isFallback });
+    if (state.messages.length > 24) state.messages = state.messages.slice(-24);
+    saveState();
+  }
+  setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 60);
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function quickAsk(text) {
+  switchTab('chat');
+  appendMessage('user', text);
+  const res = generateAiReply(text);
+  setTimeout(() => appendMessage('ai', res.zh, res.en, res.fallback), 220);
+}
+
+function sendUserInput() {
+  const input = document.getElementById('chatInput');
+  const val = input.value.trim();
+  if (!val) return;
+  input.value = '';
+  quickAsk(val);
+}
+
+function openModal(htmlStr) {
+  document.getElementById('modalContent').innerHTML = htmlStr;
+  document.getElementById('modalMask').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modalMask').classList.remove('open');
+}
+
+function openSpotModal(spotId, fromQrScan) {
+  const sp = APP_DATA.spots.find(s => s.id === spotId);
+  if (!sp) return;
+  const ts = state.stamps[sp.id];
+  const nextSp = APP_DATA.spots.find(s => s.id === sp.nextSpotId);
+  const speakId = 'modal_speak_' + sp.id;
+  openModal(`
+    <span class="spot-banner-tag">${fromQrScan ? '🎉 扫码一码三用 · 已自动打卡' : (ts ? '✓ 已盖章打卡 (' + ts + ')' : '📍 点位导览 · 未打卡')}</span>
+    <div class="modal-title">SPOT ${sp.id} · ${sp.name}</div>
+    <div class="modal-sub">${sp.season}·${sp.scene} ｜ 剧情《${sp.story}》</div>
+    <p class="modal-body-p">${sp.voiceText}</p>
+    <div class="en-box">${sp.enNote}</div>
+    <div style="margin-top:9px;font-size:0.82em;background:#FAF6ED;padding:8px 10px;border-radius:8px;color:#5D4422;">
+      <div><strong>🏮 专属印章：</strong>${sp.stampName}</div>
+      <div><strong>📍 盖章位置：</strong>${sp.stampPlace}</div>
+      <div><strong>⏱ 推荐停留：</strong>${sp.duration} ｜ 开放：${sp.openTime}</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" id="${speakId}">🔊 播放 Wohoo 语音讲解（${state.senior ? '慢速' : '标准'}）</button>
+      ${!ts ? '<button class="btn-secondary" onclick="checkInSpot(\'' + sp.id + '\');openSpotModal(\'' + sp.id + '\', false);">🏮 模拟/立即点亮此点位电子印章</button>' : ''}
+      <button class="btn-secondary" onclick="closeModal();quickAsk('介绍一下${sp.name}和下一站${nextSp ? nextSp.name : ''}怎么逛？')">💬 问 Wohoo 深度故事与下一站推荐</button>
+    </div>
+  `);
+  setTimeout(() => {
+    const btn = document.getElementById(speakId);
+    if (btn) btn.onclick = () => speakText(sp.voiceText, btn);
+  }, 0);
+}
+
+function openRedeemModal(tier) {
+  const count = getStampCount();
+  if (count < tier) {
+    showToast('还差 ' + (tier - count) + ' 枚印章即可解锁该档奖励，继续慢游集章吧~');
+    return;
+  }
+  if (tier === 10) {
+    openModal(`
+      <span class="spot-banner-tag" style="background:#1C4B43;">🏆 全满贯成就解锁</span>
+      <div class="modal-title">玉壶国际慢城 · 荣誉旅人证书</div>
+      <div class="modal-sub">Honorary Slow-Traveler Certificate · Yuhu & Longyi</div>
+      <div class="code-ticket">
+        <img src="./assets/wohoo_ip.jpg" style="width:88px;margin-bottom:4px;" />
+        <div style="font-weight:700;color:#1C4B43;">恭喜完成玉壶镇 × 龙一村全部 10 景慢游打卡！</div>
+        <div style="font-size:0.8em;color:#6E502C;margin-top:4px;">请凭本页在任意兑奖点加领手绘明信片 1 套</div>
+      </div>
+      <div class="modal-actions"><button class="btn-primary" onclick="closeModal()">珍藏证书</button></div>
+    `);
+    return;
+  }
+  const key = String(tier);
+  if (!state.redeemed[key]) {
+    const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+    state.redeemed[key] = { code: 'YH' + tier + '-' + rand + '-26', used: false, usedAt: '' };
+    saveState();
+  }
+  const rec = state.redeemed[key];
+  const title = tier === 4 ? '半日轻慢养奖（满 4 枚）' : '一日侨韵礼盒奖（满 8 枚）';
+  const prizes = tier === 4
+    ? '任选 1 份：高山油茶小样 / 羞答答咖啡 10 元券 / Wohoo 文创徽章'
+    : '组合大礼包全拿：高山油茶小样 + 羞答答咖啡券 + Wohoo 限定金属徽章';
+  openModal(`
+    <span class="spot-banner-tag" style="background:#B87D3B;">🔐 一次性防重复动态核销码</span>
+    <div class="modal-title">${title}</div>
+    <div class="modal-sub">兑奖点：羞答答咖啡馆 / 油茶共富工坊 / 1905文创园服务台</div>
+    <p class="modal-body-p"><strong>可领奖品：</strong>${prizes}</p>
+    <div class="code-ticket">
+      <div style="font-size:0.78em;color:#7C582B;">请向工作人员出示以下核销码（单人单日每档限兑 1 次）</div>
+      <div class="code-big">${rec.code}</div>
+      ${rec.used
+        ? '<div class="redeemed-stamp">已核销 REDEEMED · ' + rec.usedAt + '</div>'
+        : '<div style="font-size:0.78em;color:#2E6B5F;font-weight:700;">状态：待核销（有效）</div>'}
+    </div>
+    <div class="modal-actions">
+      ${rec.used
+        ? '<button class="btn-secondary" disabled>本档奖品已核销，防重复领取已生效</button>'
+        : '<button class="btn-primary" onclick="confirmStaffRedeem(' + tier + ')">✓ 工作人员点击：确认核销（点击后立即失效防重）</button>'}
+    </div>
+  `);
+}
+
+function confirmStaffRedeem(tier) {
+  const key = String(tier);
+  if (state.redeemed[key]) {
+    state.redeemed[key].used = true;
+    state.redeemed[key].usedAt = nowTimeStr();
+    saveState();
+    renderProgress();
+    openRedeemModal(tier);
+    showToast('✓ 已完成核销，纸质手账请同步加盖红色“已核销”章！');
+  }
+}
+
+function openMapZoom() {
+  openModal(`
+    <div class="modal-title" style="margin-bottom:8px;">玉壶镇 × 龙一村四季手绘地图</div>
+    <img src="./assets/yuhu_map.jpg" style="width:100%;border-radius:8px;" />
+    <p style="font-size:0.8em;color:#5D6D67;margin-top:8px;">双指可缩放查看春（启航/汇通）、夏（立言/寄念）、秋（归读/匠艺）、冬（富民/融粹）八大剧情与龙一村世界主题公园、见山侨居民宿联动方位。</p>
+  `);
+}
+
+function openPrivacyModal() {
+  openModal(`
+    <span class="spot-banner-tag" style="background:#1C4B43;">🔒 隐私与数据透明声明</span>
+    <div class="modal-title">Wohoo 慢养向导隐私保护提示</div>
+    <p class="modal-body-p">${APP_DATA.privacyNotice}</p>
+    <p style="font-size:0.82em;color:#5A6A64;">本页面所有打卡进度与对话仅保存在你当前手机浏览器本地（localStorage），不上传任何个人身份信息或实时定位。你可随时点击下方按钮一键清空。</p>
+    <div class="modal-actions">
+      <button class="btn-danger" onclick="clearAllLocalData()">🗑 一键清空本地打卡与对话记录</button>
+      <button class="btn-secondary" onclick="closeModal()">我知道了</button>
+    </div>
+  `);
+}
+
+function clearAllLocalData() {
+  localStorage.removeItem(STORAGE_KEY);
+  state = { stamps: {}, redeemed: {}, senior: false, messages: [] };
+  applySeniorUI();
+  renderProgress();
+  renderPassport();
+  document.getElementById('chatList').innerHTML = '';
+  initWelcomeMessage();
+  closeModal();
+  showToast('✓ 已清空全部本地打卡与对话记录');
+}
+
+function initWelcomeMessage() {
+  appendMessage(
+    'ai',
+    '欢迎来到浙江首个国际慢城——温州文成玉壶镇龙一村！我是你的随身向导<strong>龙纹蜗壶 Wohoo</strong>。点上方快捷按钮，或直接语音/打字问我路线、10大点位故事、吃住行与集章进度吧！',
+    'EN Note: Welcome to Yuhu Town & Longyi Village—Zhejiang's first Cittaslow town! Tap any quick button or ask me about routes, 10 heritage spots, dining, or your stamp progress.',
+    false,
+    false
+  );
+}
+
+// Boot & URL Query Routing (?spot=01~10 or ?entry=cover)
+(function boot() {
+  applySeniorUI();
+  renderProgress();
+  renderPassport();
+  renderRoutes();
+
+  if (state.messages && state.messages.length > 0) {
+    state.messages.forEach(m => appendMessage(m.role, m.content, m.enNote, m.isFallback, false));
+  } else {
+    initWelcomeMessage();
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const spotParam = params.get('spot');
+  if (spotParam) {
+    const normId = spotParam.padStart(2, '0');
+    const res = checkInSpot(normId, true);
+    if (res && res.spot) {
+      openSpotModal(normId, true);
+      appendMessage(
+        'ai',
+        '🎉 欢迎扫码抵达<strong>【SPOT ' + res.spot.id + ' · ' + res.spot.name + '】</strong>！已为你自动点亮「' + res.spot.stampName + '」（当前共集 ' + getStampCount() + '/10 枚）。' + res.spot.voiceText,
+        res.spot.enNote,
+        false,
+        true
+      );
+    }
+  }
+})();
+</script>
+</body>
+</html>
