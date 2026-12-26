@@ -31,6 +31,7 @@
     line-height: 1.55;
   }
   .app-shell {
+    width: 100%;
     max-width: 480px;
     min-height: 100vh;
     margin: 0 auto;
@@ -38,6 +39,7 @@
     display: flex;
     flex-direction: column;
     position: relative;
+    overflow-x: hidden;
     box-shadow: 0 0 30px rgba(28, 75, 67, 0.12);
     padding-bottom: 68px;
   }
@@ -669,8 +671,8 @@ function loadState() {
     if (raw) return JSON.parse(raw);
   } catch (e) {}
   return {
-    stamps: {},      // { '01': '14:25' }
-    redeemed: {},    // { '4': { code: 'YH4-XXXX', used: false, usedAt: '' } }
+    stamps: {},
+    redeemed: {},
     senior: false,
     messages: [],
   };
@@ -690,7 +692,7 @@ function showToast(msg) {
 
 function nowTimeStr() {
   const d = new Date();
-  return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 }
 
 function toggleSenior() {
@@ -723,7 +725,10 @@ function speakText(text, btnEl) {
   }
   if (window.speechSynthesis.speaking) {
     window.speechSynthesis.cancel();
-    document.querySelectorAll('.speak-btn.speaking').forEach(b => { b.classList.remove('speaking'); b.textContent = '🔊 朗读'; });
+    document.querySelectorAll('.speak-btn.speaking').forEach(b => {
+      b.classList.remove('speaking');
+      b.textContent = '🔊 朗读';
+    });
     if (btnEl && btnEl.dataset.wasSpeaking === '1') {
       btnEl.dataset.wasSpeaking = '0';
       return;
@@ -739,7 +744,11 @@ function speakText(text, btnEl) {
     btnEl.dataset.wasSpeaking = '1';
   }
   u.onend = () => {
-    if (btnEl) { btnEl.classList.remove('speaking'); btnEl.textContent = '🔊 朗读'; btnEl.dataset.wasSpeaking = '0'; }
+    if (btnEl) {
+      btnEl.classList.remove('speaking');
+      btnEl.textContent = '🔊 朗读';
+      btnEl.dataset.wasSpeaking = '0';
+    }
   };
   currentUtterance = u;
   window.speechSynthesis.speak(u);
@@ -786,7 +795,7 @@ function getStampCount() {
   return Object.keys(state.stamps).length;
 }
 
-function checkInSpot(spotId, silent = false) {
+function checkInSpot(spotId, silent) {
   const spot = APP_DATA.spots.find(s => s.id === spotId);
   if (!spot) return null;
   const isNew = !state.stamps[spotId];
@@ -808,9 +817,9 @@ function renderProgress() {
   document.getElementById('topProgressBar').style.width = (count * 10) + '%';
   const goalEl = document.getElementById('topNextGoal');
   if (count < 4) goalEl.textContent = '差 ' + (4 - count) + ' 枚兑半日奖 ›';
-  else if (count < 8) goalEl.textContent = '已解锁半日奖 · 差 ' + (8 - count) + ' 枚兑礼盒 ›';
-  else if (count < 10) goalEl.textContent = '已解锁一日礼盒 · 差 ' + (10 - count) + ' 枚满贯 ›';
-  else goalEl.textContent = '🏆 已全满贯集齐 ›';
+  else if (count < 8) goalEl.textContent = '半日可兑 · 差 ' + (8 - count) + ' 枚礼盒 ›';
+  else if (count < 10) goalEl.textContent = '礼盒可兑 · 差 ' + (10 - count) + ' 枚满贯 ›';
+  else goalEl.textContent = '🏆 已全满贯 ›';
 
   [4, 8, 10].forEach(tier => {
     const btn = document.getElementById('btnTier' + tier);
@@ -832,37 +841,34 @@ function renderPassport() {
   const grid = document.getElementById('passportGrid');
   grid.innerHTML = APP_DATA.spots.map(s => {
     const ts = state.stamps[s.id];
-    return `
-      <div class="p-slot ${ts ? 'stamped' : ''}" onclick="openSpotModal('${s.id}', false)">
-        <div class="p-slot-top">
-          <span>#${s.id}</span>
-          <span>${s.season}·${s.area}</span>
-        </div>
-        <div class="seal-ring">
-          <div>${ts ? '已盖章' : '待打卡'}</div>
-          <div style="margin-top:2px;">${s.stampName}</div>
-          ${ts ? '<div style="font-size:0.85em;margin-top:1px;">' + ts + '</div>' : ''}
-        </div>
-        <div class="p-slot-name">${s.name}</div>
-        <div class="p-slot-sub">${s.story}</div>
-      </div>`;
+    return '<div class="p-slot ' + (ts ? 'stamped' : '') + '" onclick="openSpotModal(\'' + s.id + '\', false)">'
+      + '<div class="p-slot-top"><span>#' + s.id + '</span><span>' + s.season + '·' + s.area + '</span></div>'
+      + '<div class="seal-ring">'
+      + '<div>' + (ts ? '已盖章' : '待打卡') + '</div>'
+      + '<div style="margin-top:2px;">' + s.stampName + '</div>'
+      + (ts ? '<div style="font-size:0.85em;margin-top:1px;">' + ts + '</div>' : '')
+      + '</div>'
+      + '<div class="p-slot-name">' + s.name + '</div>'
+      + '<div class="p-slot-sub">' + s.story + '</div>'
+      + '</div>';
   }).join('');
 }
 
 function renderRoutes() {
   const el = document.getElementById('routesContainer');
-  el.innerHTML = APP_DATA.routes.map((r, i) => `
-    <div class="route-card ${i === 1 ? 'gold' : ''}">
-      <span class="rc-badge">${r.code}</span>
-      <div class="rc-title">${r.name}</div>
-      <div class="rc-meta">⏱ ${r.duration} ｜ ${r.distance}</div>
-      <div style="font-size:0.8em;color:#7C4E1B;background:#FDF7EC;padding:5px 8px;border-radius:6px;margin-bottom:7px;font-weight:700;">🎁 ${r.stampGoal}</div>
-      ${r.stops.map(st => `
-        <div class="rc-stop">
-          <div class="rc-time">${st.time}</div>
-          <div><strong>${st.spot}</strong><div style="color:#586862;font-size:0.92em;">${st.action}</div></div>
-        </div>`).join('')}
-    </div>`).join('');
+  el.innerHTML = APP_DATA.routes.map((r, i) => {
+    const stopsHtml = r.stops.map(st =>
+      '<div class="rc-stop"><div class="rc-time">' + st.time + '</div>'
+      + '<div><strong>' + st.spot + '</strong><div style="color:#586862;font-size:0.92em;">' + st.action + '</div></div></div>'
+    ).join('');
+    return '<div class="route-card ' + (i === 1 ? 'gold' : '') + '">'
+      + '<span class="rc-badge">' + r.code + '</span>'
+      + '<div class="rc-title">' + r.name + '</div>'
+      + '<div class="rc-meta">⏱ ' + r.duration + ' ｜ ' + r.distance + '</div>'
+      + '<div style="font-size:0.8em;color:#7C4E1B;background:#FDF7EC;padding:5px 8px;border-radius:6px;margin-bottom:7px;font-weight:700;">🎁 ' + r.stampGoal + '</div>'
+      + stopsHtml
+      + '</div>';
+  }).join('');
 }
 
 function generateAiReply(query) {
@@ -871,9 +877,10 @@ function generateAiReply(query) {
   const stampedNames = APP_DATA.spots.filter(s => state.stamps[s.id]).map(s => s.name);
   const missingSpots = APP_DATA.spots.filter(s => !state.stamps[s.id]);
 
-  // 1. Live stamp progress check
   if (/集.*章|几个章|进度|打卡|领奖|兑奖|兑换|奖品|核销|徽章/.test(q)) {
-    const doneTxt = stampedNames.length ? '（已打卡：' + stampedNames.join('、') + '）' : '（目前还没点亮电子章，扫任意点位二维码即可自动点亮！）';
+    const doneTxt = stampedNames.length
+      ? '（已打卡：' + stampedNames.join('、') + '）'
+      : '（目前还没点亮电子章，扫任意点位二维码即可自动点亮！）';
     let nextAdvice = '';
     if (count < 4) {
       const need = 4 - count;
@@ -893,7 +900,14 @@ function generateAiReply(query) {
     };
   }
 
-  // 2. Spot-specific lookup
+  if (/吃.*住|吃什么|美食|停车|自驾|交通|怎么去|班车|动车|伴手礼|特产/.test(q) && !/1905|书院|货币|石雕|展列/.test(q)) {
+    return {
+      zh: '玉壶的吃住行超有侨乡味！<strong>美食</strong>推荐玉泉溪风情街“中西混搭”：归侨手冲意式咖啡、红酒牛排配文成拉面与高山番薯粉丝；<strong>住宿</strong>首选龙一村【见山侨居民宿】，推窗见山超安静；<strong>交通</strong>温州自驾约 1.5–2 小时、文成县城 35 分钟，1905文创园与游客中心均有停车场，镇区到龙一村仅 5 分钟车程！',
+      en: 'EN Note: Enjoy East-meets-West dining along Yuquan Creek (Italian cafe fare & Wencheng noodles), stay at Jianshan Homestay in Longyi Village, and park easily at 1905 Park or the Slow City Visitor Center (only 5 min between town and village).',
+      fallback: false,
+    };
+  }
+
   const spotMatchers = [
     { id: '01', re: /1905|文创|启航|携石/ },
     { id: '02', re: /羞答答|咖啡|融粹|茶咖/ },
@@ -906,14 +920,6 @@ function generateAiReply(query) {
     { id: '09', re: /石雕|工匠|匠艺|青田石|凿刻/ },
     { id: '10', re: /油茶|茶油|共富|富民/ },
   ];
-  // Check if specifically asking dining+stay+parking combo first
-  if (/吃.*住|吃什么|美食|停车|自驾|交通|怎么去|班车|动车|伴手礼|特产/.test(q) && !/1905|书院|货币|石雕|展列/.test(q)) {
-    return {
-      zh: '玉壶的吃住行超有侨乡味！<strong>美食</strong>推荐玉泉溪风情街“中西混搭”：归侨手冲意式咖啡、红酒牛排配文成拉面与高山番薯粉丝；<strong>住宿</strong>首选龙一村【见山侨居民宿】，推窗见山超安静；<strong>交通</strong>温州自驾约 1.5–2 小时、文成县城 35 分钟，1905文创园与游客中心均有停车场，镇区到龙一村仅 5 分钟车程！',
-      en: 'EN Note: Enjoy East-meets-West dining along Yuquan Creek (Italian cafe fare & Wencheng noodles), stay at Jianshan Homestay in Longyi Village, and park easily at 1905 Park or the Slow City Visitor Center (only 5 min between town and village).',
-      fallback: false,
-    };
-  }
 
   for (const m of spotMatchers) {
     if (m.re.test(q)) {
@@ -926,7 +932,6 @@ function generateAiReply(query) {
     }
   }
 
-  // 3. Route planning
   if (/半日|下午|三个小时|三小时|3小时|轻松|短途/.test(q)) {
     return {
       zh: '时间刚刚好！推荐<strong>「路线 A · 龙一村半日轻慢养线」</strong>（约 3.5 小时，全程仅 2.2 公里步行无折返）：先逛【1905文创园】听百年出海起点 → 走 6 分钟去【世界主题公园】拍风车花海 → 【见山侨居民宿】茶室歇脚 → 最后在【羞答答咖啡馆】喝杯意式慢咖。刚好集齐 4 枚印章，在咖啡馆直接兑换奖品！',
@@ -934,6 +939,7 @@ function generateAiReply(query) {
       fallback: false,
     };
   }
+
   if (/一日|一天|全景|全逛|十景|十个|路线|怎么逛|怎么玩|攻略|四季/.test(q)) {
     return {
       zh: '想要不走回头路看遍玉壶十景，直接走<strong>「路线 B · 一日侨韵全景四季环线」</strong>（约 7.5 小时）：上午集中逛玉壶镇区【世界货币馆 → 华侨展列馆 → 玉壶书院】→ 午间玉泉溪风情街吃中西侨味午餐 → 下午串联【名酒博物馆 → 石雕工匠工坊 → 油茶共富工坊】→ 5 分钟转场龙一村【1905文创园 → 羞答答咖啡馆】落日品咖并核销 8 枚一日限定礼盒！',
@@ -941,6 +947,7 @@ function generateAiReply(query) {
       fallback: false,
     };
   }
+
   if (/老人|长辈|银发|亲子|小孩|宝宝|两日|二日|无网|断网|纸质|下雨/.test(q)) {
     return {
       zh: '带长辈或小朋友来慢城最合适不过啦！建议放慢成<strong>二日康养慢行</strong>（Day1 书院+货币馆+油茶工坊并宿见山侨居，Day2 晨逛风车花海与羞答答咖啡馆）。点击顶部「大字/慢读」按钮即可放大字号并慢速朗读；即使没网络或不用手机，凭纸质手账 P12 盖实体章也能同等兑换全部奖品！',
@@ -948,63 +955,67 @@ function generateAiReply(query) {
       fallback: false,
     };
   }
+
   if (/你好|你是谁|wohoo|蜗牛|玉壶|龙一村|慢城|季节|几月|什么时候/.test(q)) {
     return {
       zh: '你好呀！我是温州文成玉壶镇龙一村的专属向导<strong>龙纹蜗壶 Wohoo</strong>——背着青玉龙纹茶壶的慢城小蜗牛！玉壶是浙江首个“国际慢城”也是百年侨乡，四季皆宜：春赏油菜花与启航故事、夏在书院读侨批避暑、秋品名酒石雕、冬榨高山茶油喝暖咖。你想先看路线还是听点位故事呀？',
-      en: 'EN Note: Hello! I am Wohoo, the Celadon Dragon-Teapot Snail mascot of Yuhu Town & Longyi Village—Zhejiang's first Cittaslow town and a century-old overseas Chinese village. Ask me anything about routes, stories, or stamps!',
+      en: "EN Note: Hello! I am Wohoo, the Celadon Dragon-Teapot Snail mascot of Yuhu Town & Longyi Village—Zhejiang's first Cittaslow town and a century-old overseas Chinese village. Ask me anything about routes, stories, or stamps!",
       fallback: false,
     };
   }
 
-  // 4. Honest 3-tier fallback for out-of-scope questions
   return {
     zh: '哎呀，这道题稍微超出 Wohoo 的慢城小本本啦——涉及实时变动信息（如个体餐馆空位折扣、临时活动变动等），我绝不瞎猜耽误你的行程！建议你联系<strong>玉壶国际慢城游客服务中心人工咨询台</strong>，或就近向 1905 文创园 / 羞答答咖啡馆 / 油茶共富工坊工作人员求助。你也可以点下方按钮记录该问题，帮助我们完善向导库哦！',
-    en: 'EN Note: Sorry, this real-time or off-script question isn't in my live database. To ensure accuracy, please verify with the Yuhu Visitor Center desk or nearest checkpoint staff, or tap below to log your question for our team.',
+    en: "EN Note: Sorry, this real-time or off-script question isn't in my live database. To ensure accuracy, please verify with the Yuhu Visitor Center desk or nearest checkpoint staff, or tap below to log your question for our team.",
     fallback: true,
   };
 }
 
-function appendMessage(role, content, enNote = '', isFallback = false, save = true) {
+function escapeHtml(str) {
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function appendMessage(role, content, enNote, isFallback, save) {
   const list = document.getElementById('chatList');
   const row = document.createElement('div');
   row.className = 'msg-row ' + role;
   if (role === 'user') {
     row.innerHTML = '<div class="bubble">' + escapeHtml(content) + '</div>';
   } else {
-    const id = 'sp_' + Date.now() + '_' + Math.floor(Math.random()*999);
-    row.innerHTML = `
-      <div class="bubble">
-        <div class="ai-meta">
-          <span>🐌 Wohoo 慢养向导</span>
-          <button class="speak-btn" id="${id}">🔊 朗读</button>
-        </div>
-        <div>${content}</div>
-        ${enNote ? '<div class="en-box">' + escapeHtml(enNote) + '</div>' : ''}
-        ${isFallback ? '<button class="fb-btn" onclick="this.textContent=\'✓ 已记录至运营知识库，感谢反馈！\';this.disabled=true;">📝 记录此问题给运营团队</button>' : ''}
-      </div>`;
+    const id = 'sp_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+    const fbId = 'fb_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+    row.innerHTML = '<div class="bubble">'
+      + '<div class="ai-meta"><span>🐌 Wohoo 慢养向导</span><button class="speak-btn" id="' + id + '">🔊 朗读</button></div>'
+      + '<div>' + content + '</div>'
+      + (enNote ? '<div class="en-box">' + escapeHtml(enNote) + '</div>' : '')
+      + (isFallback ? '<button class="fb-btn" id="' + fbId + '">📝 记录此问题给运营团队</button>' : '')
+      + '</div>';
     setTimeout(() => {
       const btn = document.getElementById(id);
       if (btn) btn.onclick = () => speakText(content, btn);
+      const fb = document.getElementById(fbId);
+      if (fb) {
+        fb.onclick = () => {
+          fb.textContent = '✓ 已记录至运营知识库，感谢反馈！';
+          fb.disabled = true;
+        };
+      }
     }, 0);
   }
   list.appendChild(row);
   if (save) {
-    state.messages.push({ role, content, enNote, isFallback });
+    state.messages.push({ role, content, enNote: enNote || '', isFallback: !!isFallback });
     if (state.messages.length > 24) state.messages = state.messages.slice(-24);
     saveState();
   }
   setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 60);
 }
 
-function escapeHtml(str) {
-  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-}
-
 function quickAsk(text) {
   switchTab('chat');
-  appendMessage('user', text);
+  appendMessage('user', text, '', false, true);
   const res = generateAiReply(text);
-  setTimeout(() => appendMessage('ai', res.zh, res.en, res.fallback), 220);
+  setTimeout(() => appendMessage('ai', res.zh, res.en, res.fallback, true), 180);
 }
 
 function sendUserInput() {
@@ -1019,6 +1030,7 @@ function openModal(htmlStr) {
   document.getElementById('modalContent').innerHTML = htmlStr;
   document.getElementById('modalMask').classList.add('open');
 }
+
 function closeModal() {
   document.getElementById('modalMask').classList.remove('open');
 }
@@ -1029,26 +1041,40 @@ function openSpotModal(spotId, fromQrScan) {
   const ts = state.stamps[sp.id];
   const nextSp = APP_DATA.spots.find(s => s.id === sp.nextSpotId);
   const speakId = 'modal_speak_' + sp.id;
-  openModal(`
-    <span class="spot-banner-tag">${fromQrScan ? '🎉 扫码一码三用 · 已自动打卡' : (ts ? '✓ 已盖章打卡 (' + ts + ')' : '📍 点位导览 · 未打卡')}</span>
-    <div class="modal-title">SPOT ${sp.id} · ${sp.name}</div>
-    <div class="modal-sub">${sp.season}·${sp.scene} ｜ 剧情《${sp.story}》</div>
-    <p class="modal-body-p">${sp.voiceText}</p>
-    <div class="en-box">${sp.enNote}</div>
-    <div style="margin-top:9px;font-size:0.82em;background:#FAF6ED;padding:8px 10px;border-radius:8px;color:#5D4422;">
-      <div><strong>🏮 专属印章：</strong>${sp.stampName}</div>
-      <div><strong>📍 盖章位置：</strong>${sp.stampPlace}</div>
-      <div><strong>⏱ 推荐停留：</strong>${sp.duration} ｜ 开放：${sp.openTime}</div>
-    </div>
-    <div class="modal-actions">
-      <button class="btn-primary" id="${speakId}">🔊 播放 Wohoo 语音讲解（${state.senior ? '慢速' : '标准'}）</button>
-      ${!ts ? '<button class="btn-secondary" onclick="checkInSpot(\'' + sp.id + '\');openSpotModal(\'' + sp.id + '\', false);">🏮 模拟/立即点亮此点位电子印章</button>' : ''}
-      <button class="btn-secondary" onclick="closeModal();quickAsk('介绍一下${sp.name}和下一站${nextSp ? nextSp.name : ''}怎么逛？')">💬 问 Wohoo 深度故事与下一站推荐</button>
-    </div>
-  `);
+  const stampBtnId = 'modal_stamp_' + sp.id;
+  const askBtnId = 'modal_ask_' + sp.id;
+  const tagText = fromQrScan
+    ? '🎉 扫码一码三用 · 已自动点亮电子印章'
+    : (ts ? '✓ 已盖章打卡 (' + ts + ')' : '📍 点位导览 · 未打卡');
+
+  openModal(
+    '<span class="spot-banner-tag">' + tagText + '</span>'
+    + '<div class="modal-title">SPOT ' + sp.id + ' · ' + sp.name + '</div>'
+    + '<div class="modal-sub">' + sp.season + '·' + sp.scene + ' ｜ 剧情《' + sp.story + '》</div>'
+    + '<p class="modal-body-p">' + sp.voiceText + '</p>'
+    + '<div class="en-box">' + escapeHtml(sp.enNote) + '</div>'
+    + '<div style="margin-top:9px;font-size:0.82em;background:#FAF6ED;padding:8px 10px;border-radius:8px;color:#5D4422;">'
+    + '<div><strong>🏮 专属印章：</strong>' + sp.stampName + '</div>'
+    + '<div><strong>📍 盖章位置：</strong>' + sp.stampPlace + '</div>'
+    + '<div><strong>⏱ 推荐停留：</strong>' + sp.duration + ' ｜ 开放：' + sp.openTime + '</div>'
+    + '</div>'
+    + '<div class="modal-actions">'
+    + '<button class="btn-primary" id="' + speakId + '">🔊 播放 Wohoo 语音讲解（' + (state.senior ? '慢速' : '标准') + '）</button>'
+    + (!ts ? '<button class="btn-secondary" id="' + stampBtnId + '">🏮 立即点亮此点位电子印章</button>' : '')
+    + '<button class="btn-secondary" id="' + askBtnId + '">💬 问 Wohoo 深度故事与下一站推荐</button>'
+    + '</div>'
+  );
+
   setTimeout(() => {
-    const btn = document.getElementById(speakId);
-    if (btn) btn.onclick = () => speakText(sp.voiceText, btn);
+    const sb = document.getElementById(speakId);
+    if (sb) sb.onclick = () => speakText(sp.voiceText, sb);
+    const stb = document.getElementById(stampBtnId);
+    if (stb) stb.onclick = () => { checkInSpot(sp.id, false); openSpotModal(sp.id, false); };
+    const ab = document.getElementById(askBtnId);
+    if (ab) ab.onclick = () => {
+      closeModal();
+      quickAsk('介绍一下' + sp.name + '，并推荐下一站去' + (nextSp ? nextSp.name : '哪里') + '？');
+    };
   }, 0);
 }
 
@@ -1059,17 +1085,17 @@ function openRedeemModal(tier) {
     return;
   }
   if (tier === 10) {
-    openModal(`
-      <span class="spot-banner-tag" style="background:#1C4B43;">🏆 全满贯成就解锁</span>
-      <div class="modal-title">玉壶国际慢城 · 荣誉旅人证书</div>
-      <div class="modal-sub">Honorary Slow-Traveler Certificate · Yuhu & Longyi</div>
-      <div class="code-ticket">
-        <img src="./assets/wohoo_ip.jpg" style="width:88px;margin-bottom:4px;" />
-        <div style="font-weight:700;color:#1C4B43;">恭喜完成玉壶镇 × 龙一村全部 10 景慢游打卡！</div>
-        <div style="font-size:0.8em;color:#6E502C;margin-top:4px;">请凭本页在任意兑奖点加领手绘明信片 1 套</div>
-      </div>
-      <div class="modal-actions"><button class="btn-primary" onclick="closeModal()">珍藏证书</button></div>
-    `);
+    openModal(
+      '<span class="spot-banner-tag" style="background:#1C4B43;">🏆 全满贯成就解锁</span>'
+      + '<div class="modal-title">玉壶国际慢城 · 荣誉旅人证书</div>'
+      + '<div class="modal-sub">Honorary Slow-Traveler Certificate · Yuhu & Longyi</div>'
+      + '<div class="code-ticket">'
+      + '<img src="./assets/wohoo_ip.jpg" style="width:88px;margin-bottom:4px;" />'
+      + '<div style="font-weight:700;color:#1C4B43;">恭喜完成玉壶镇 × 龙一村全部 10 景慢游打卡！</div>'
+      + '<div style="font-size:0.8em;color:#6E502C;margin-top:4px;">请凭本页在任意兑奖点加领手绘明信片 1 套</div>'
+      + '</div>'
+      + '<div class="modal-actions"><button class="btn-primary" onclick="closeModal()">珍藏证书</button></div>'
+    );
     return;
   }
   const key = String(tier);
@@ -1083,24 +1109,24 @@ function openRedeemModal(tier) {
   const prizes = tier === 4
     ? '任选 1 份：高山油茶小样 / 羞答答咖啡 10 元券 / Wohoo 文创徽章'
     : '组合大礼包全拿：高山油茶小样 + 羞答答咖啡券 + Wohoo 限定金属徽章';
-  openModal(`
-    <span class="spot-banner-tag" style="background:#B87D3B;">🔐 一次性防重复动态核销码</span>
-    <div class="modal-title">${title}</div>
-    <div class="modal-sub">兑奖点：羞答答咖啡馆 / 油茶共富工坊 / 1905文创园服务台</div>
-    <p class="modal-body-p"><strong>可领奖品：</strong>${prizes}</p>
-    <div class="code-ticket">
-      <div style="font-size:0.78em;color:#7C582B;">请向工作人员出示以下核销码（单人单日每档限兑 1 次）</div>
-      <div class="code-big">${rec.code}</div>
-      ${rec.used
-        ? '<div class="redeemed-stamp">已核销 REDEEMED · ' + rec.usedAt + '</div>'
-        : '<div style="font-size:0.78em;color:#2E6B5F;font-weight:700;">状态：待核销（有效）</div>'}
-    </div>
-    <div class="modal-actions">
-      ${rec.used
-        ? '<button class="btn-secondary" disabled>本档奖品已核销，防重复领取已生效</button>'
-        : '<button class="btn-primary" onclick="confirmStaffRedeem(' + tier + ')">✓ 工作人员点击：确认核销（点击后立即失效防重）</button>'}
-    </div>
-  `);
+  openModal(
+    '<span class="spot-banner-tag" style="background:#B87D3B;">🔐 一次性防重复动态核销码</span>'
+    + '<div class="modal-title">' + title + '</div>'
+    + '<div class="modal-sub">兑奖点：羞答答咖啡馆 / 油茶共富工坊 / 1905文创园服务台</div>'
+    + '<p class="modal-body-p"><strong>可领奖品：</strong>' + prizes + '</p>'
+    + '<div class="code-ticket">'
+    + '<div style="font-size:0.78em;color:#7C582B;">请向工作人员出示以下核销码（单人单日每档限兑 1 次）</div>'
+    + '<div class="code-big">' + rec.code + '</div>'
+    + (rec.used
+      ? '<div class="redeemed-stamp">已核销 REDEEMED · ' + rec.usedAt + '</div>'
+      : '<div style="font-size:0.78em;color:#2E6B5F;font-weight:700;">状态：待核销（有效）</div>')
+    + '</div>'
+    + '<div class="modal-actions">'
+    + (rec.used
+      ? '<button class="btn-secondary" disabled>本档奖品已核销，防重复领取已生效</button>'
+      : '<button class="btn-primary" onclick="confirmStaffRedeem(' + tier + ')">✓ 工作人员点击：确认核销（点击后立即失效防重）</button>')
+    + '</div>'
+  );
 }
 
 function confirmStaffRedeem(tier) {
@@ -1116,24 +1142,24 @@ function confirmStaffRedeem(tier) {
 }
 
 function openMapZoom() {
-  openModal(`
-    <div class="modal-title" style="margin-bottom:8px;">玉壶镇 × 龙一村四季手绘地图</div>
-    <img src="./assets/yuhu_map.jpg" style="width:100%;border-radius:8px;" />
-    <p style="font-size:0.8em;color:#5D6D67;margin-top:8px;">双指可缩放查看春（启航/汇通）、夏（立言/寄念）、秋（归读/匠艺）、冬（富民/融粹）八大剧情与龙一村世界主题公园、见山侨居民宿联动方位。</p>
-  `);
+  openModal(
+    '<div class="modal-title" style="margin-bottom:8px;">玉壶镇 × 龙一村四季手绘地图</div>'
+    + '<img src="./assets/yuhu_map.jpg" style="width:100%;border-radius:8px;" />'
+    + '<p style="font-size:0.8em;color:#5D6D67;margin-top:8px;">双指可缩放查看春（启航/汇通）、夏（立言/寄念）、秋（归读/匠艺）、冬（富民/融粹）八大剧情与龙一村世界主题公园、见山侨居民宿联动方位。</p>'
+  );
 }
 
 function openPrivacyModal() {
-  openModal(`
-    <span class="spot-banner-tag" style="background:#1C4B43;">🔒 隐私与数据透明声明</span>
-    <div class="modal-title">Wohoo 慢养向导隐私保护提示</div>
-    <p class="modal-body-p">${APP_DATA.privacyNotice}</p>
-    <p style="font-size:0.82em;color:#5A6A64;">本页面所有打卡进度与对话仅保存在你当前手机浏览器本地（localStorage），不上传任何个人身份信息或实时定位。你可随时点击下方按钮一键清空。</p>
-    <div class="modal-actions">
-      <button class="btn-danger" onclick="clearAllLocalData()">🗑 一键清空本地打卡与对话记录</button>
-      <button class="btn-secondary" onclick="closeModal()">我知道了</button>
-    </div>
-  `);
+  openModal(
+    '<span class="spot-banner-tag" style="background:#1C4B43;">🔒 隐私与数据透明声明</span>'
+    + '<div class="modal-title">Wohoo 慢养向导隐私保护提示</div>'
+    + '<p class="modal-body-p">' + escapeHtml(APP_DATA.privacyNotice) + '</p>'
+    + '<p style="font-size:0.82em;color:#5A6A64;">本页面所有打卡进度与对话仅保存在你当前手机浏览器本地（localStorage），不上传任何个人身份信息或实时定位。你可随时点击下方按钮一键清空。</p>'
+    + '<div class="modal-actions">'
+    + '<button class="btn-danger" onclick="clearAllLocalData()">🗑 一键清空本地打卡与对话记录</button>'
+    + '<button class="btn-secondary" onclick="closeModal()">我知道了</button>'
+    + '</div>'
+  );
 }
 
 function clearAllLocalData() {
@@ -1152,13 +1178,12 @@ function initWelcomeMessage() {
   appendMessage(
     'ai',
     '欢迎来到浙江首个国际慢城——温州文成玉壶镇龙一村！我是你的随身向导<strong>龙纹蜗壶 Wohoo</strong>。点上方快捷按钮，或直接语音/打字问我路线、10大点位故事、吃住行与集章进度吧！',
-    'EN Note: Welcome to Yuhu Town & Longyi Village—Zhejiang's first Cittaslow town! Tap any quick button or ask me about routes, 10 heritage spots, dining, or your stamp progress.',
+    "EN Note: Welcome to Yuhu Town & Longyi Village—Zhejiang's first Cittaslow town! Tap any quick button or ask me about routes, 10 heritage spots, dining, or your stamp progress.",
     false,
     false
   );
 }
 
-// Boot & URL Query Routing (?spot=01~10 or ?entry=cover)
 (function boot() {
   applySeniorUI();
   renderProgress();
@@ -1188,6 +1213,7 @@ function initWelcomeMessage() {
     }
   }
 })();
+
 </script>
 </body>
 </html>
